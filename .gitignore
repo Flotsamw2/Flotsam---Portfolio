@@ -26,6 +26,17 @@ build/
 .next/
 .parcel-cache/
 
+# Réglages propres à ce PC (Claude Code)
+.claude/
+skills-lock.json
+
+# Dossiers de travail de la refonte : jamais suivis ni publiés
+_brief/
+_maquettes/
+
+# Fichiers générés par Astro
+.astro/
+
 # Env files
 .env
 .env.local
