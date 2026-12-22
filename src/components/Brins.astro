@@ -5,18 +5,26 @@ import { dessinerBrin } from '../scripts/brins';
 interface Props { nom: keyof typeof COMPOSITIONS; plan: 'derriere' | 'devant' }
 const { nom, plan } = Astro.props;
 const { epine, brins } = COMPOSITIONS[nom][plan];
+const depart = plan === 'derriere' && COMPOSITIONS[nom].departBas;
 ---
 <svg class={`brins brins--${plan}`} viewBox="0 0 1000 1000" aria-hidden="true" focusable="false">
-  {brins.map((b, i) => <path class={b.ecran && `brin--${b.ecran}`} data-brin={`${plan}-${i}`} fill={b.couleur} d={dessinerBrin(b, epine)} />)}
+  <g class={depart ? 'brins__scene' : undefined}>
+    {brins.map((b, i) => <path class={b.ecran && `brin--${b.ecran}`} data-brin={`${plan}-${i}`} fill={b.couleur} d={dessinerBrin(b, epine, 1, 40)} />)}
+  </g>
+  {depart && <g class="brins__bas">{brins.map((b) => <path fill={b.couleur} d={dessinerBrin({ ...b, de: Math.max(b.de, depart) }, epine, 1, 40)} />)}</g>}
 </svg>
 
 <style is:global>
   .brins { position: absolute; left: 0; top: 0; height: 100%; aspect-ratio: 1; max-width: none; overflow: visible; pointer-events: none; }
   .brins--derriere { z-index: 0; }
   .brins--devant { z-index: 3; }
-  .brin--etroit { display: none; }
+  .brin--etroit, .brins__bas { display: none; }
   @media (max-width: 900px), (max-aspect-ratio: 1/1), (max-height: 500px) {
     .brin--large { display: none; }
     .brin--etroit { display: inline; }
+  }
+  @media (max-height: 500px), (scripting: none) {
+    .brins__scene { display: none; }
+    .brins__bas { display: inline; }
   }
 </style>

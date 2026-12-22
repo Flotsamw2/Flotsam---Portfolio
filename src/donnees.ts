@@ -37,14 +37,14 @@ export const CREATEURS: Createur[] = [
   {
     nom: 'Popcorn', id: 'popcorn', visage: popcorn,
     photo: popcornPhoto, alt: 'Domingo, présentateur de Popcorn',
-    personne: 'Domingo',
+    personne: 'Domingo', brins: 'popcorn',
     chiffre: '770K', libelle: 'abonnés',
     phrase: 'Carte blanche sur les formats courts de Popcorn',
     video: 'yBt9RrIw3m0', largeur: 3.87
   },
   {
     nom: 'Nassim Sahili', id: 'nassim-sahili', visage: nassim,
-    photo: nassimPhoto, alt: 'Nassim Sahili',
+    photo: nassimPhoto, alt: 'Nassim Sahili', brins: 'nassim',
     chiffre: '1,18M', libelle: 'abonnés',
     phrase: 'Formats courts et publicités pour le lancement de Fitmass Builder',
     video: 'NWSIueuVam8', largeur: 5.92, largeurMobile: 3.31
@@ -60,7 +60,7 @@ export const CREATEURS: Createur[] = [
   {
     // Provisoire : l'enseigne sera remplacée quand Paul fournira une photo nette ou le logo.
     nom: 'Luz World', id: 'luz-world', visage: luz,
-    photo: luzEnseigne, alt: 'Enseigne Luz World', enseigne: true,
+    photo: luzEnseigne, alt: 'Enseigne Luz World', enseigne: true, brins: 'luz',
     chiffre: '+240k', libelle: 'vues',
     phrase: 'Les meilleurs moments de ses lives, montés en shorts',
     video: '2S6OUPogovY', largeur: 4.55
