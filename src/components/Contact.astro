@@ -71,7 +71,8 @@ const calendrier = `${CALENDLY}?embed_type=Inline&hide_event_type_details=1&hide
 
   /* La place du calendrier est réservée : rien ne bouge quand il arrive. */
   .calendrier { grid-area: calendrier; position: relative; min-height: 620px; }
-  .calendrier > a { position: absolute; inset: 0 0 auto; padding-block: 12px; text-underline-offset: 4px; }
+  /* Au-dessus du cadre encore invisible, sinon le lien ne se clique pas quand Calendly est bloqué. */
+  .calendrier > a { position: absolute; z-index: 1; inset: 0 0 auto; padding-block: 12px; text-underline-offset: 4px; }
   .calendrier :global(iframe) { position: relative; display: block; width: 100%; height: 620px; border: 0; opacity: 0; transition: opacity 300ms var(--sortie); }
   .calendrier.est-pret > a { visibility: hidden; }
   .calendrier.est-pret :global(iframe) { opacity: 1; }

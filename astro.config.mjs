@@ -8,5 +8,7 @@ export default defineConfig({
   // Les anciens fichiers React (src/*.jsx) restent dans le projet jusqu'à leur retrait :
   // Astro ne publie que ce qui est dans src/pages et public.
   build: { inlineStylesheets: 'always' },
+  // Chaque script a son fichier, aucun n'est écrit dans la page : la protection CSP de vercel.json l'exige.
+  vite: { build: { assetsInlineLimit: 0 } },
   devToolbar: { enabled: false }
 });

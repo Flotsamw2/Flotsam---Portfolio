@@ -1,7 +1,22 @@
 /* Brins du Faisceau, hors de l'accueil animé : tracé derrière « +2,5M » et rubans autour des créateurs.
    Même famille que scripts/faisceau.js (dont l'animation validée ne change pas) : des brins d'épaisseur
    variable, effilés aux deux bouts, serrés d'un côté et ouverts en éventail de l'autre. */
-import { point, normale, lisse } from './faisceau';
+import { point, normale } from './faisceau';
+
+/* Même courbe que lisse() de faisceau.js, mais chaque point est écrit par sa distance au précédent :
+   le dessin est identique, la page plus légère. Calcul en dixièmes, donc sans erreur qui s'accumule. */
+function lisseCourt(pts) {
+  const dix = (p) => [Math.round(p[0] * 10), Math.round(p[1] * 10)];
+  const ecrire = (x, y) => x / 10 + (y < 0 ? '' : ' ') + y / 10;
+  let o = dix(pts[0]), d = 'M' + ecrire(...o);
+  for (let i = 1; i < pts.length - 1; i++) {
+    const c = dix(pts[i]), m = dix([(pts[i][0] + pts[i + 1][0]) / 2, (pts[i][1] + pts[i + 1][1]) / 2]);
+    d += 'q' + ecrire(c[0] - o[0], c[1] - o[1]) + (m[0] < o[0] ? '' : ' ') + ecrire(m[0] - o[0], m[1] - o[1]);
+    o = m;
+  }
+  const f = dix(pts[pts.length - 1]);
+  return d + 'L' + ecrire(...f) + 'Z';
+}
 
 const lerp = (L, t) => {
   if (typeof L === 'number') return L;
@@ -28,5 +43,5 @@ export function dessinerBrin(b, epine, avance = 1, pas = 72) {
     haut.push([x - n[0] * e, y - n[1] * e]);
     bas.push([x + n[0] * e, y + n[1] * e]);
   }
-  return lisse(haut.concat(bas.reverse()));
+  return lisseCourt(haut.concat(bas.reverse()));
 }

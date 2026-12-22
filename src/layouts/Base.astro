@@ -3,8 +3,8 @@
 import { getImage } from 'astro:assets';
 import '../styles/global.css';
 import logo from '../assets/logo-flotsam.png';
-import policeChiffre from '../assets/fonts/Satoshi-BlackItalic.otf?url';
-import policeBouton from '../assets/fonts/Satoshi-Bold.otf?url';
+import policeChiffre from '../assets/fonts/Satoshi-BlackItalic.woff2?url';
+import policeBouton from '../assets/fonts/Satoshi-Bold.woff2?url';
 
 interface Props {
   titre: string;
@@ -33,14 +33,18 @@ const iconeApple = await getImage({ src: logo, width: 180, height: 180, format: 
   <meta property="og:description" content={description}>
   <meta property="og:locale" content="fr_FR">
   <meta property="og:site_name" content="Flotsam Production">
-  <!-- L'image de partage og-image.jpg (1200 x 630) sera ajoutée quand elle existera. -->
+  <meta property="og:image" content={new URL('/og-image.jpg', Astro.site)}>
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="+2,5M de vues. Monteur vidéo pour créateurs et marques.">
+  <meta name="twitter:card" content="summary_large_image">
 
   <link rel="icon" href={favicon.src} type="image/png">
   <link rel="apple-touch-icon" href={iconeApple.src}>
 
   <!-- Polices visibles dès le premier écran : chargées en priorité. -->
-  <link rel="preload" href={policeChiffre} as="font" type="font/otf" crossorigin>
-  <link rel="preload" href={policeBouton} as="font" type="font/otf" crossorigin>
+  <link rel="preload" href={policeChiffre} as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href={policeBouton} as="font" type="font/woff2" crossorigin>
 
   {import.meta.env.PROD && <script is:inline defer src="/_vercel/insights/script.js"></script>}
 </head>

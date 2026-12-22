@@ -231,6 +231,13 @@ import { CREATEURS } from '../donnees';
     .createur__chiffre { font-size: 56px; }
     .createur__suite { display: grid; justify-items: start; align-self: start; gap: 14px; margin-top: 12px; }
   }
+
+  /* Même affichage sur un écran étroit : la photo au-dessus des textes, sinon ils se croisent. */
+  @media (max-width: 640px) and (max-height: 500px), (max-width: 640px) and (scripting: none) {
+    .createur, .createur--brins { grid-template-columns: minmax(0, 1fr); }
+    .createur--brins .createur__photo { grid-column: 1; grid-row: 2; width: 100%; }
+    .createur__faits { margin-top: 16px; }
+  }
 </style>
 
 <script>

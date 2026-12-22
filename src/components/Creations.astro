@@ -1,6 +1,7 @@
 ---
 // Autres créations : 3 vidéos en grand, lues dans la fenêtre commune (Lecteur.astro).
-// Les images viennent de YouTube et ne se chargent qu'à l'approche de la section ; la vidéo, seulement au clic.
+// Les images sont dans le projet : rien n'est demandé à YouTube avant le clic.
+import { Image } from 'astro:assets';
 import { CREATIONS } from '../donnees';
 ---
 <section class="creations cadre" id="creations" aria-labelledby="titre-creations">
@@ -10,7 +11,7 @@ import { CREATIONS } from '../donnees';
       <a class="creation" href={`https://www.youtube.com/watch?v=${c.video}`}
         data-video={c.video} data-format="horizontal" data-titre={`${c.titre}, montage Flotsam Production`}>
         <span class="creation__image">
-          <img src={`https://i.ytimg.com/vi/${c.video}/maxresdefault.jpg`} alt="" width="1280" height="720" loading="lazy" decoding="async" />
+          <Image src={c.image} alt="" widths={[480, 720, 960, 1280]} sizes="(max-width: 640px) 90vw, (max-width: 1440px) 45vw, 640px" quality={80} loading="lazy" />
           <span class="creation__lire"><svg viewBox="0 0 14 16" aria-hidden="true"><path d="M0 0 14 8 0 16Z"/></svg></span>
         </span>
         <span class="creation__titre"><span class="visuellement-cache">Voir la vidéo : </span>{c.titre}</span>

@@ -9,6 +9,9 @@ import popcornPhoto from './assets/createurs/popcorn-detoure.png';
 import nassimPhoto from './assets/createurs/nassim-detoure.png';
 import anyonePhoto from './assets/createurs/anyone-detoure.png';
 import luzEnseigne from './assets/createurs/luz-enseigne.jpg';
+import presentation from './assets/creations/presentation-de-service.jpg';
+import motion from './assets/creations/motion-design.jpg';
+import documentaire from './assets/creations/documentaire.jpg';
 
 export const CALENDLY = 'https://calendly.com/flotsam-prod/30min';
 
@@ -69,9 +72,9 @@ export const CREATEURS: Createur[] = [
 
 // Autres créations : vidéos déjà présentes sur l'ancien site, toutes horizontales (vérifié le 22/12/2026).
 export const CREATIONS = [
-  { titre: 'Présentation de service', video: 'dojx32pJhEg' },
-  { titre: 'Motion design', video: 'wO-oqqznKmE' },
-  { titre: 'Documentaire', video: '8I0VAkRG1y4' }
+  { titre: 'Présentation de service', video: 'dojx32pJhEg', image: presentation },
+  { titre: 'Motion design', video: 'wO-oqqznKmE', image: motion },
+  { titre: 'Documentaire', video: '8I0VAkRG1y4', image: documentaire }
 ];
 
 export const EMAIL = 'contact@flotsam-production.com';
