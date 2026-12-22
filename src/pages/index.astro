@@ -1,10 +1,11 @@
 ---
-// Page d'accueil de flotsam-production.com. Les sections suivantes (autres créations,
-// contact, pied de page) seront ajoutées une par une pendant l'étape 4.
+// Page d'accueil de flotsam-production.com. Les sections suivantes (contact,
+// pied de page) seront ajoutées une par une pendant l'étape 4.
 import Base from '../layouts/Base.astro';
 import Entete from '../components/Entete.astro';
 import Accueil from '../components/Accueil.astro';
 import Createurs from '../components/Createurs.astro';
+import Creations from '../components/Creations.astro';
 import Lecteur from '../components/Lecteur.astro';
 ---
 <Base
@@ -15,6 +16,7 @@ import Lecteur from '../components/Lecteur.astro';
   <main>
     <Accueil />
     <Createurs />
+    <Creations />
   </main>
   <Lecteur />
 </Base>

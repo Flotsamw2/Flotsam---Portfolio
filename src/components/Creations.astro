@@ -1,0 +1,52 @@
+---
+// Autres créations : 3 vidéos en grand, lues dans la fenêtre commune (Lecteur.astro).
+// Les images viennent de YouTube et ne se chargent qu'à l'approche de la section ; la vidéo, seulement au clic.
+import { CREATIONS } from '../donnees';
+---
+<section class="creations cadre" id="creations" aria-labelledby="titre-creations">
+  <div class="creations__grille">
+    <h2 id="titre-creations">Autres créations</h2>
+    {CREATIONS.map((c) => (
+      <a class="creation" href={`https://www.youtube.com/watch?v=${c.video}`}
+        data-video={c.video} data-format="horizontal" data-titre={`${c.titre}, montage Flotsam Production`}>
+        <span class="creation__image">
+          <img src={`https://i.ytimg.com/vi/${c.video}/maxresdefault.jpg`} alt="" width="1280" height="720" loading="lazy" decoding="async" />
+          <span class="creation__lire"><svg viewBox="0 0 14 16" aria-hidden="true"><path d="M0 0 14 8 0 16Z"/></svg></span>
+        </span>
+        <span class="creation__titre"><span class="visuellement-cache">Voir la vidéo : </span>{c.titre}</span>
+      </a>
+    ))}
+  </div>
+</section>
+
+<style>
+  .creations { padding-block: clamp(64px, 7vw, 104px); }
+
+  /* Ordinateur : le titre occupe la première case, les 3 vidéos les autres. */
+  .creations__grille { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 3vw, 44px) clamp(20px, 2.2vw, 32px); }
+  h2 { font-size: clamp(36px, 5vw, 72px); font-weight: 700; line-height: 1; letter-spacing: -0.03em; }
+
+  .creation { display: block; text-decoration: none; }
+  .creation__image { position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; background: var(--anthracite); }
+  .creation__image img { width: 100%; height: 100%; object-fit: cover; transition: transform 300ms var(--sortie); }
+  .creation__lire {
+    position: absolute; left: clamp(14px, 1.6vw, 24px); bottom: clamp(14px, 1.6vw, 24px);
+    display: grid; place-items: center; width: clamp(56px, 5vw, 72px); aspect-ratio: 1; border-radius: 50%;
+    background: var(--blanc); color: var(--nuit); box-shadow: 0 0 0 1px rgb(26 27 34 / 0.14);
+    transition: background-color 180ms var(--sortie), transform 140ms var(--sortie);
+  }
+  .creation__lire svg { width: 30%; height: auto; margin-left: 8%; fill: currentColor; }
+  .creation__titre { display: block; margin-top: 16px; font-size: clamp(20px, 1.8vw, 26px); font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; }
+  .creation:active .creation__lire { transform: scale(0.95); }
+  .creation:focus-visible { outline: 3px solid var(--blanc); outline-offset: 6px; }
+  @media (hover: hover) and (pointer: fine) {
+    .creation:hover img { transform: scale(1.025); }
+    .creation:hover .creation__lire { background: #E3E3E8; }
+  }
+
+  /* Téléphone : tout en colonne. */
+  @media (max-width: 640px) {
+    .creations__grille { grid-template-columns: 1fr; }
+    .creation__titre { margin-top: 12px; }
+  }
+</style>

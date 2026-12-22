@@ -66,3 +66,10 @@ export const CREATEURS: Createur[] = [
     video: '2S6OUPogovY', largeur: 4.55
   }
 ];
+
+// Autres créations : vidéos déjà présentes sur l'ancien site, toutes horizontales (vérifié le 22/12/2026).
+export const CREATIONS = [
+  { titre: 'Présentation de service', video: 'dojx32pJhEg' },
+  { titre: 'Motion design', video: 'wO-oqqznKmE' },
+  { titre: 'Documentaire', video: '8I0VAkRG1y4' }
+];
