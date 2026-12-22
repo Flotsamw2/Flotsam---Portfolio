@@ -1,0 +1,29 @@
+---
+// En-tête : logo et nom à gauche, bouton « Réserver un appel » à droite.
+import { Image } from 'astro:assets';
+import logo from '../assets/logo-flotsam.png';
+import { CALENDLY } from '../donnees';
+---
+<header class="entete cadre">
+  <a class="marque" href="#accueil">
+    <Image src={logo} alt="" width={48} height={48} densities={[1, 2, 3]} loading="eager" fetchpriority="high" />
+    <span>Flotsam Production</span>
+  </a>
+  <a class="btn btn--petit entete__btn" href={CALENDLY}>Réserver un appel</a>
+</header>
+
+<style>
+  .entete {
+    position: absolute; inset: 0 0 auto 0; z-index: 5;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding-block: 24px;
+  }
+  .marque { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; font-weight: 700; font-size: 17px; }
+  .marque img { width: 48px; height: 48px; }
+
+  @media (max-width: 760px) {
+    .entete { padding-block: 16px; }
+    .marque span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .marque img { width: 44px; height: 44px; }
+  }
+</style>

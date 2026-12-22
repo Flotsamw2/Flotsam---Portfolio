@@ -1,0 +1,39 @@
+---
+// Fond animé de l'accueil, « Faisceau » (brandbook partie 9, validé le 20/12/2026).
+// Les brins sont dessinés par le script au chargement, d'après la taille de l'écran.
+// Pour le retirer le jour de la VSL : supprimer <Faisceau /> dans Accueil.astro.
+---
+<div class="faisceau" data-faisceau></div>
+
+<style is:global>
+  .faisceau { position: absolute; inset: 0; }
+  /* Chaque profondeur est empilée ainsi :
+       .faisceau__couche : réaction au défilement
+       .faisceau__entree : apparition au chargement
+       .faisceau__derive : glissement lent, aller-retour
+       svg               : rotation lente, aller-retour, sur une autre durée
+     Les deux durées ne tombent jamais juste ensemble : le dessin ne se répète pas à l'identique.
+     Tout passe par transform et clip-path, pour rester fluide sur téléphone. */
+  .faisceau__couche, .faisceau__entree, .faisceau__derive { position: absolute; }
+  .faisceau__entree, .faisceau__derive { inset: 0; }
+  .faisceau__derive { animation: faisceau-glisse var(--d1) var(--bascule) infinite alternate; }
+  .faisceau__derive svg {
+    position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; overflow: visible;
+    animation: faisceau-tourne var(--d2) var(--bascule) infinite alternate;
+  }
+  @keyframes faisceau-glisse { to { transform: translate3d(var(--dx), var(--dy), 0); } }
+  @keyframes faisceau-tourne { to { transform: rotate(var(--rot)); } }
+
+  /* Accueil hors de l'écran : tout s'arrête. */
+  .faisceau.en-pause * { animation-play-state: paused !important; }
+
+  /* Mouvement réduit : tout s'affiche fixe, dans sa position de départ. */
+  @media (prefers-reduced-motion: reduce) {
+    .faisceau__derive, .faisceau__derive svg { animation: none !important; }
+  }
+</style>
+
+<script>
+  import { lancerFaisceau } from '../scripts/faisceau';
+  lancerFaisceau();
+</script>

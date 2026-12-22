@@ -1,0 +1,50 @@
+---
+// Squelette commun : en-tête HTML, polices, favicon, styles de base.
+import { getImage } from 'astro:assets';
+import '../styles/global.css';
+import logo from '../assets/logo-flotsam.png';
+import policeChiffre from '../assets/fonts/Satoshi-BlackItalic.otf?url';
+import policeBouton from '../assets/fonts/Satoshi-Bold.otf?url';
+
+interface Props {
+  titre: string;
+  description: string;
+}
+const { titre, description } = Astro.props;
+const adresse = new URL(Astro.url.pathname, Astro.site);
+
+// Favicon et icône d'écran d'accueil tirés du logo 2027, réduits et compressés.
+const favicon = await getImage({ src: logo, width: 48, height: 48, format: 'png' });
+const iconeApple = await getImage({ src: logo, width: 180, height: 180, format: 'png' });
+---
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{titre}</title>
+  <meta name="description" content={description}>
+  <link rel="canonical" href={adresse}>
+  <meta name="theme-color" content="#1A1B22">
+
+  <meta property="og:type" content="website">
+  <meta property="og:url" content={adresse}>
+  <meta property="og:title" content={titre}>
+  <meta property="og:description" content={description}>
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:site_name" content="Flotsam Production">
+  <!-- L'image de partage og-image.jpg (1200 x 630) sera ajoutée quand elle existera. -->
+
+  <link rel="icon" href={favicon.src} type="image/png">
+  <link rel="apple-touch-icon" href={iconeApple.src}>
+
+  <!-- Polices visibles dès le premier écran : chargées en priorité. -->
+  <link rel="preload" href={policeChiffre} as="font" type="font/otf" crossorigin>
+  <link rel="preload" href={policeBouton} as="font" type="font/otf" crossorigin>
+
+  {import.meta.env.PROD && <script is:inline defer src="/_vercel/insights/script.js"></script>}
+</head>
+<body>
+  <slot />
+</body>
+</html>

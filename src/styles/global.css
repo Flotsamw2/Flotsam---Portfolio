@@ -1,0 +1,75 @@
+/* Base commune du site Flotsam Production (brandbook v2, direction A « Tracé »).
+   Polices : seulement les graisses utilisées. En OTF pour l'instant, à passer en WOFF2. */
+
+@font-face { font-family: "Satoshi"; src: url("../assets/fonts/Satoshi-Medium.otf") format("opentype"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "Satoshi"; src: url("../assets/fonts/Satoshi-Bold.otf") format("opentype"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Satoshi"; src: url("../assets/fonts/Satoshi-BlackItalic.otf") format("opentype"); font-weight: 900; font-style: italic; font-display: swap; }
+
+:root {
+  /* Palette, partie 3 du brandbook */
+  --violet: #772CE8;      /* couleur signature, intouchable */
+  --nuit: #1A1B22;        /* fond principal */
+  --anthracite: #272932;  /* plans lointains, surfaces secondaires */
+  --blanc: #FEFEFE;
+  --gris: #9C9DA3;        /* texte secondaire uniquement */
+  /* Courbes, partie 10 */
+  --sortie: cubic-bezier(0.16, 1, 0.3, 1);
+  --bascule: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; background: var(--nuit); }
+body {
+  margin: 0;
+  background: var(--nuit);
+  color: var(--blanc);
+  font-family: "Satoshi", system-ui, sans-serif;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+img, svg { display: block; max-width: 100%; }
+a { color: inherit; }
+h1, h2, h3, p { margin: 0; }
+button { font: inherit; color: inherit; }
+::selection { background: var(--violet); color: var(--blanc); }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+
+.cadre { width: 100%; max-width: 1440px; margin: 0 auto; padding-inline: clamp(20px, 5vw, 72px); }
+
+.visuellement-cache {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+}
+
+/* Photos des créateurs : couleurs naturelles (décision de Paul du 20/12/2026).
+   On harmonise seulement la lumière et le contraste des 4 photos entre elles, à mi-chemin de la moyenne.
+   Mesures au centre de l'image (lumière sur 255 / contraste) :
+   Popcorn 173 / 58, Nassim 115 / 59, Théo 139 / 80, Luz 130 / 58. Aucun visage n'est modifié.
+   La photo de Théo est en noir et blanc à l'origine : elle reste ainsi. */
+.photo--popcorn { filter: brightness(0.9) contrast(1.06); }
+.photo--nassim-sahili { filter: brightness(1.06) contrast(1.06); }
+.photo--anyone { filter: contrast(0.92); }
+.photo--luz-world { filter: brightness(1.04) contrast(1.06); }
+
+/* Bouton principal : violet plein, texte blanc (contraste 6,29). */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 12px;
+  min-height: 56px; padding: 0 30px;
+  background: var(--violet); color: var(--blanc);
+  border: 0; border-radius: 999px; cursor: pointer;
+  font-weight: 700; font-size: 17px; line-height: 1; text-decoration: none; white-space: nowrap;
+  transition: background-color 180ms var(--sortie), transform 140ms var(--sortie);
+}
+.btn:active { transform: scale(0.97); }
+.btn--petit { min-height: 44px; padding: 0 20px; font-size: 15px; }
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover { background: #8540EE; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
