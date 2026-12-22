@@ -9,7 +9,6 @@ import popcornPhoto from './assets/createurs/popcorn-detoure.png';
 import nassimPhoto from './assets/createurs/nassim-detoure.png';
 import anyonePhoto from './assets/createurs/anyone-detoure.png';
 import luzEnseigne from './assets/createurs/luz-enseigne.jpg';
-import anyoneLogo from './assets/createurs/anyone-logo.jpg';
 
 export const CALENDLY = 'https://calendly.com/flotsam-prod/30min';
 
@@ -28,8 +27,8 @@ export interface Createur {
   video: string;              // identifiant YouTube ; les 4 vidéos sont verticales
   largeur: number;            // largeur du nom en Satoshi Black, en em : sert à l'ajuster à l'écran
   largeurMobile?: number;     // idem quand le nom passe sur deux lignes
-  personne?: string;
-  logo?: ImageMetadata;
+  personne?: string;          // nom de la personne, en petit, quand elle n'est pas le titre
+  brins?: string;             // composition de brins autour de la photo (scripts/compositions.js)
 }
 
 // Photos en couleurs naturelles (décision de Paul du 20/12/2026).
@@ -38,6 +37,7 @@ export const CREATEURS: Createur[] = [
   {
     nom: 'Popcorn', id: 'popcorn', visage: popcorn,
     photo: popcornPhoto, alt: 'Domingo, présentateur de Popcorn',
+    personne: 'Domingo',
     chiffre: '770K', libelle: 'abonnés',
     phrase: 'Carte blanche sur les formats courts de Popcorn',
     video: 'yBt9RrIw3m0', largeur: 3.87
@@ -52,7 +52,7 @@ export const CREATEURS: Createur[] = [
   {
     nom: 'Anyone', id: 'anyone', visage: anyone,
     photo: anyonePhoto, alt: "Théo Fernandez, fondateur d'Anyone",
-    personne: 'Théo Fernandez', logo: anyoneLogo,
+    personne: 'Théo Fernandez', brins: 'anyone',
     chiffre: '+1,7M', libelle: 'vues',
     phrase: "Formats courts pour l'école d'acting en ligne de Théo Fernandez",
     video: 'Y4gcH0TBm4o', largeur: 3.45

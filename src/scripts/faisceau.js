@@ -49,13 +49,13 @@ const MARGE_BOUTON = 8;     // px de marge autour du bouton du haut
 /* ================= Dessin d'un brin =================
    Un brin suit une courbe passant par des points. Son épaisseur part de zéro, gonfle jusqu'à
    un maximum puis retombe à zéro : les deux bouts sont effilés, chaque brin a son propre profil. */
-function point(P, t) {
+export function point(P, t) {
   const n = P.length - 1, s = Math.min(t, 0.99999) * n, i = Math.floor(s), u = s - i;
   const p0 = P[Math.max(i - 1, 0)], p1 = P[i], p2 = P[i + 1], p3 = P[Math.min(i + 2, n)];
   const f = (a, b, c, d) => 0.5 * (2 * b + (-a + c) * u + (2 * a - 5 * b + 4 * c - d) * u * u + (-a + 3 * b - 3 * c + d) * u * u * u);
   return [f(p0[0], p1[0], p2[0], p3[0]), f(p0[1], p1[1], p2[1], p3[1])];
 }
-function normale(P, t) {
+export function normale(P, t) {
   const a = point(P, Math.max(t - 0.004, 0)), b = point(P, Math.min(t + 0.004, 1));
   const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1;
   return [-dy / l, dx / l];

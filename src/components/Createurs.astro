@@ -3,6 +3,7 @@
 // et les 4 créateurs se succèdent. Le défilement reste celui du navigateur.
 // Sur un écran très bas (téléphone à l'horizontale) ou sans JavaScript, ils s'affichent l'un sous l'autre.
 import { Image } from 'astro:assets';
+import Brins from './Brins.astro';
 import { CREATEURS } from '../donnees';
 ---
 <section class="createurs" aria-label="Créateurs" data-createurs style={`--nombre: ${CREATEURS.length}`}>
@@ -12,8 +13,8 @@ import { CREATEURS } from '../donnees';
   <div class="scene" data-scene>
     {CREATEURS.map((c, i) => (
       <article
-        class:list={['createur', `createur--${c.id}`, { 'createur--enseigne': c.enseigne }]}
-        data-createur={c.id} data-etat={i === 0 ? 'actif' : 'apres'}
+        class:list={['createur', `createur--${c.id}`, { 'createur--enseigne': c.enseigne, 'createur--brins': c.brins }]}
+        data-createur={c.id} data-brins-nom={c.brins} data-etat={i === 0 ? 'actif' : 'apres'}
         aria-labelledby={`nom-${c.id}`}
         style={`--l: ${c.largeur}; --lm: ${c.largeurMobile ?? c.largeur}`}
       >
@@ -21,17 +22,18 @@ import { CREATEURS } from '../donnees';
           {c.largeurMobile ? c.nom.split(' ').map((mot, j) => <>{j > 0 && ' '}<span>{mot}</span></>) : c.nom}
         </h2>
         <figure class="createur__photo">
-          <Image class={c.enseigne ? undefined : `photo--${c.id}`} src={c.photo} alt={c.alt}
-            widths={[320, 480, 640, 900].filter((l) => l < c.photo.width).concat(c.photo.width)}
-            sizes="(max-width: 900px) 80vw, 640px" quality={82} loading="lazy" />
+          <div class="portrait">
+            {c.brins && <Brins nom={c.brins} plan="derriere" />}
+            <div class="portrait__img">
+              <Image class={c.enseigne ? undefined : `photo--${c.id}`} src={c.photo} alt={c.alt}
+                widths={[320, 480, 640, 900].filter((l) => l < c.photo.width).concat(c.photo.width)}
+                sizes="(max-width: 900px) 80vw, 640px" quality={82} loading="lazy" />
+            </div>
+            {c.brins && <Brins nom={c.brins} plan="devant" />}
+          </div>
         </figure>
         <div class="createur__faits">
-          {c.personne && (
-            <p class="createur__personne">
-              {c.logo && <Image src={c.logo} alt={`Logo ${c.nom}`} width={56} height={56} densities={[1, 2, 3]} />}
-              <span>{c.personne}</span>
-            </p>
-          )}
+          {c.personne && <p class="createur__personne">{c.personne}</p>}
           <p class="createur__chiffre">{c.chiffre} <span>{c.libelle}</span></p>
         </div>
         <div class="createur__suite">
@@ -75,12 +77,27 @@ import { CREATEURS } from '../donnees';
   .repere { position: absolute; left: 0; top: calc((var(--rang) + 0.5) * var(--passage)); }
   .scene { position: sticky; top: 0; height: 100svh; overflow: clip; container-type: size; }
 
-  .createur { position: absolute; inset: 0; }
+  .createur { position: absolute; inset: 0; isolation: isolate; }
   .createur__nom { font-weight: 900; font-size: var(--taille); line-height: 0.75; letter-spacing: -0.035em; white-space: nowrap; }
   .createur__photo { margin: 0; }
   .createur__photo img { width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; }
-  .createur__personne { display: flex; align-items: center; gap: 14px; font-weight: 700; line-height: 1.15; }
-  .createur__personne img { width: 56px; height: 56px; }
+  .portrait, .portrait__img { height: 100%; }
+  /* Avec des brins : brins du fond (0), nom (1), photo (2), brins de devant (3), textes (4). */
+  .createur--brins .createur__nom { z-index: 1; }
+  .createur--brins .createur__photo { display: flex; justify-content: center; pointer-events: none; }
+  /* Le cadre suit la tête ; l'épaule dépasse à droite. */
+  .createur--brins .portrait { position: relative; aspect-ratio: 643 / 960; flex: none; min-width: 0; }
+  /* Le bas et la droite de la photo se fondent dans le fond : aucune coupe nette. La photo elle-même n'est pas teintée. */
+  .createur--brins .portrait__img {
+    position: relative; z-index: 2; width: max-content;
+    mask-image:
+      linear-gradient(to top, transparent 1%, rgb(0 0 0 / 0.1) 6%, rgb(0 0 0 / 0.5) 14%, rgb(0 0 0 / 0.9) 22%, #000 27%),
+      linear-gradient(to left, transparent 1%, rgb(0 0 0 / 0.1) 6%, rgb(0 0 0 / 0.5) 14%, rgb(0 0 0 / 0.9) 22%, #000 27%);
+    mask-composite: intersect;
+  }
+  .createur--brins .createur__photo img { width: auto; max-width: none; }
+  .createur--brins :is(.createur__faits, .createur__suite) { z-index: 4; }
+  .createur__personne { font-size: clamp(18px, 1.6vw, 24px); font-weight: 700; line-height: 1.15; }
   .createur__chiffre { font-weight: 900; line-height: 0.9; letter-spacing: -0.03em; white-space: nowrap; }
   .createur__chiffre span { font-size: max(18px, 0.3em); font-weight: 700; letter-spacing: -0.01em; margin-left: -0.35em; }
   .createur__phrase { line-height: 1.35; text-wrap: balance; }
@@ -139,11 +156,11 @@ import { CREATEURS } from '../donnees';
 
     /* Enseigne de Luz : en rectangle sous le nom, sans passer devant. */
     .createur--enseigne { --photo: 48cqh; }
+    .createur--brins .createur__photo { left: 0; right: 0; translate: none; padding-left: calc(2 * var(--decale, 0px)); }
     .createur--enseigne .createur__photo { bottom: var(--bas); }
     .createur--enseigne .createur__nom { bottom: calc(var(--bas) + var(--photo) + 5cqh); }
 
     .createur__faits { position: absolute; left: var(--marge); bottom: var(--bas); display: grid; gap: 22px; }
-    .createur__personne { font-size: clamp(18px, 1.6vw, 24px); }
     .createur__chiffre { font-size: clamp(60px, 6.4vw, 112px); }
     .createur__suite {
       position: absolute; right: var(--marge); width: var(--colonne); bottom: calc(var(--bas) + 88px);
@@ -174,11 +191,10 @@ import { CREATEURS } from '../donnees';
     .createur--anyone .createur__photo { max-height: 108cqw; } /* décalé pour laisser voir la queue du « y » */
     .createur--enseigne .createur__photo { margin: 20px 0 0; max-height: calc(100cqw - 2 * var(--marge)); }
     .createur--enseigne .createur__photo img { object-position: 0 0; }
-    .createur__faits { display: flex; flex-direction: row-reverse; align-items: flex-end; justify-content: space-between; margin-top: 18px; }
-    .createur__personne { gap: 10px; font-size: 15px; }
-    .createur__personne span { width: min-content; }
-    .createur__personne img { width: 40px; height: 40px; }
-    .createur__chiffre { font-size: clamp(48px, 14cqw, 92px); margin-right: auto; }
+    .createur--brins .createur__photo { translate: none; padding-left: calc(2 * var(--decale, 0px)); }
+    .createur--brins :is(.createur__nom, .createur__faits, .createur__suite) { position: relative; }
+    .createur__faits { display: grid; gap: 10px; margin-top: 18px; }
+    .createur__chiffre { font-size: clamp(48px, 14cqw, 92px); }
     .createur__suite { display: grid; gap: 14px; margin-top: 12px; }
     .createur__phrase { font-size: clamp(17px, 2.6cqw, 22px); }
     .choix { left: calc(var(--marge) - 12px); width: min(calc(100cqw - 2 * var(--marge) + 24px), 440px); bottom: calc(14px + env(safe-area-inset-bottom)); }
@@ -199,8 +215,11 @@ import { CREATEURS } from '../donnees';
     .createur__nom { grid-column: 1 / -1; }
     .createur__photo { grid-row: 2 / 4; height: 260px; width: 260px; margin-top: calc(var(--taille) * -0.17); }
     .createur--enseigne .createur__photo { margin-top: 20px; }
+    /* Avec des brins : textes à gauche, photo à droite, pour que les brins sortent sans croiser les textes. */
+    .createur--brins { grid-template-columns: minmax(0, 330px) auto; column-gap: 84px; justify-content: start; }
+    .createur--brins .createur__photo { grid-column: 2; }
+    .createur--brins :is(.createur__nom, .createur__faits, .createur__suite) { position: relative; }
     .createur__faits { display: grid; gap: 14px; }
-    .createur__personne img { width: 44px; height: 44px; }
     .createur__chiffre { font-size: 56px; }
     .createur__suite { display: grid; justify-items: start; align-self: start; gap: 14px; margin-top: 12px; }
   }

@@ -1,5 +1,8 @@
 /* Section créateurs : affiche le créateur qui correspond à la position dans la section.
    Le défilement n'est jamais bloqué ni modifié : on lit seulement où en est la page. */
+import { COMPOSITIONS } from './compositions';
+import { dessinerBrin } from './brins';
+
 export function lancerCreateurs() {
   const section = document.querySelector('[data-createurs]');
   if (!section) return;
@@ -13,6 +16,34 @@ export function lancerCreateurs() {
   const ecranBas = matchMedia('(max-height: 500px)');
   let actif = -1;
 
+  /* À l'arrivée sur un créateur, ses brins se dessinent d'un bout à l'autre (660 ms en tout). */
+  const reduit = matchMedia('(prefers-reduced-motion: reduce)');
+  const TRACE_MS = 600, DECALAGE_MS = 30;
+  let image = 0;
+  function tracer(createur) {
+    cancelAnimationFrame(image);
+    const composition = COMPOSITIONS[createur.dataset.brinsNom];
+    if (!composition) return;
+    const chemins = [...createur.querySelectorAll('[data-brin]')].map((el) => {
+      const [plan, i] = el.dataset.brin.split('-');
+      return { el, brin: composition[plan].brins[i], epine: composition[plan].epine };
+    });
+    const dessiner = (ms) => chemins.forEach(({ el, brin, epine }) => {
+      const x = Math.min(1, Math.max(0, (ms - brin.rang * DECALAGE_MS) / TRACE_MS));
+      el.setAttribute('d', dessinerBrin(brin, epine, 1 - Math.pow(1 - x, 3)));
+    });
+    if (reduit.matches) return dessiner(Infinity);
+    let debut;
+    const total = TRACE_MS + DECALAGE_MS * 2;
+    const suivante = (t) => {
+      debut ??= t;
+      dessiner(t - debut);
+      if (t - debut < total) image = requestAnimationFrame(suivante);
+    };
+    dessiner(0);
+    image = requestAnimationFrame(suivante);
+  }
+
   function afficher(n) {
     if (n === actif) return;
     actif = n;
@@ -20,6 +51,7 @@ export function lancerCreateurs() {
       c.dataset.etat = i === n ? 'actif' : i < n ? 'avant' : 'apres';
       c.inert = !ecranBas.matches && i !== n;
     });
+    if (!ecranBas.matches) tracer(createurs[n]);
     choix.forEach((a, i) => (i === n ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
     fleches.forEach((f) => f.setAttribute('aria-disabled', String(!createurs[n + Number(f.dataset.pas)])));
   }
