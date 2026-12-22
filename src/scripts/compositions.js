@@ -65,16 +65,11 @@ export const COMPOSITIONS = {
         { ecart: [40, 0, -10, 0, 0, 0, 0], ep: 96, de: 0, a: 1, pic: 0.6, b1: 1.5, b2: 1.2, couleur: C.violet, rang: 2 },
         { ecart: [-70, -80, -60, 70, 90, 50, -60], ep: 20, de: 0.1, a: 0.88, pic: 0.5, b1: 1.4, b2: 1.5, couleur: C.violet, rang: 2 },
         { ecart: [10, 30, 24, -10, -20, -20, 10], ep: 12, de: 0.12, a: 0.44, pic: 0.5, b1: 1.6, b2: 1.6, couleur: C.blanc, rang: 2 },
-        // Mobile : remplace le brin de devant. Il longe le bord bas du ruban et finit derrière l'épaule.
+        // Mobile seulement, derrière la photo. Il longe le bord bas du ruban et finit derrière l'épaule.
         { ecart: [100, 100, 100, 84, 60, 60, 60], ep: 20, de: 0.1, a: 0.56, pic: 0.5, b1: 1.4, b2: 1.4, couleur: C.violet, rang: 2, ecran: 'etroit' }
       ]
     },
-    devant: {
-      epine: [[-470, 300], [-250, 520], [-60, 680], [70, 810], [260, 905], [540, 945], [860, 950], [1250, 935]],
-      brins: [
-        { ep: 28, de: 0, a: 1, pic: 0.5, b1: 1.3, b2: 1.3, couleur: C.violet, rang: 2, ecran: 'large' }
-      ]
-    }
+    devant: { epine: [], brins: [] } // aucun brin devant (retiré par Paul)
   },
 
   // Luz : une enseigne en rectangle, bords nets. Les brins montent le long du côté gauche, passent par-dessus
