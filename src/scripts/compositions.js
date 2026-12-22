@@ -33,7 +33,7 @@ export const COMPOSITIONS = {
   },
 
   // Domingo : visage de face, très large. Une vague : les brins tombent d'en haut à gauche, creusent derrière
-  // l'oreille, passent derrière la tête et ressortent plus haut à droite. Celui de devant longe la coupe du micro.
+  // l'oreille, passent derrière la tête et ressortent plus haut à droite. Aucun brin devant (retiré par Paul).
   popcorn: {
     departBas: 0.17,
     derriere: {
@@ -48,13 +48,7 @@ export const COMPOSITIONS = {
         { ecart: [-30, -10, 24, 10, -10, 20, 40], ep: 12, de: 0.5, a: 0.9, pic: 0.45, b1: 1.6, b2: 1.6, couleur: C.blanc, rang: 2 }
       ]
     },
-    devant: {
-      epine: [[1010, 190], [880, 350], [820, 550], [790, 750], [690, 900], [460, 962], [180, 970], [-70, 935]],
-      brins: [
-        { ep: 28, de: 0, a: 1, pic: 0.42, b1: 1.3, b2: 1.4, couleur: C.violet, rang: 2, ecran: 'large' },
-        { ep: 24, de: 0, a: 0.4, pic: 0.5, b1: 1.3, b2: 1.3, couleur: C.violet, rang: 2, ecran: 'etroit' }
-      ]
-    }
+    devant: { epine: [], brins: [] }
   },
 
   // Nassim : de trois quarts, tourné vers la gauche. Les brins descendent de la gauche, passent sous le menton,
