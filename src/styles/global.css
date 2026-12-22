@@ -3,6 +3,7 @@
 
 @font-face { font-family: "Satoshi"; src: url("../assets/fonts/Satoshi-Medium.otf") format("opentype"); font-weight: 500; font-style: normal; font-display: swap; }
 @font-face { font-family: "Satoshi"; src: url("../assets/fonts/Satoshi-Bold.otf") format("opentype"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Satoshi"; src: url("../assets/fonts/Satoshi-Black.otf") format("opentype"); font-weight: 900; font-style: normal; font-display: swap; }
 @font-face { font-family: "Satoshi"; src: url("../assets/fonts/Satoshi-BlackItalic.otf") format("opentype"); font-weight: 900; font-style: italic; font-display: swap; }
 
 :root {
@@ -18,7 +19,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; background: var(--nuit); }
+html { -webkit-text-size-adjust: 100%; background: var(--nuit); scrollbar-gutter: stable; }
 body {
   margin: 0;
   background: var(--nuit);
@@ -66,8 +67,12 @@ button { font: inherit; color: inherit; }
 }
 .btn:active { transform: scale(0.97); }
 .btn--petit { min-height: 44px; padding: 0 20px; font-size: 15px; }
+/* Bouton vidéo : blanc, le violet reste réservé à « Réserver un appel ». */
+.btn--clair { background: var(--blanc); color: var(--nuit); }
+.btn svg { width: 14px; height: 16px; fill: currentColor; }
 @media (hover: hover) and (pointer: fine) {
   .btn:hover { background: #8540EE; }
+  .btn--clair:hover { background: #E3E3E8; }
 }
 
 @media (prefers-reduced-motion: reduce) {

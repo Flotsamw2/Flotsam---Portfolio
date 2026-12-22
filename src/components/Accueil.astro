@@ -4,7 +4,16 @@
 import { Image } from 'astro:assets';
 import Faisceau from './Faisceau.astro';
 import { CALENDLY, VUES_TOTAL, CREATEURS } from '../donnees';
-// Les ancres mèneront aux écrans des créateurs (section suivante de l'étape 4).
+import { brin, lisse } from '../scripts/faisceau';
+
+// Tracé violet : dessiné par la même fonction que les brins du Faisceau (courbe, renflé au milieu, effilé aux bouts).
+// Valeurs : écart, croisement, épaisseur, portion, couleur, position du renflement, forme des deux bouts.
+const LARGEUR = 1000, HAUTEUR = 170;
+const trace = lisse(brin(
+  [0, 0, 0.47, [0, 1], '#772CE8', 0.44, 0.9, 1.5],
+  [[-0.12, 1.06], [0.12, 0.76], [0.36, 0.55], [0.6, 0.43], [0.84, 0.37], [1.06, 0.36]],
+  1, LARGEUR, HAUTEUR, HAUTEUR
+).contour);
 ---
 <section class="accueil" id="accueil">
   <!-- Fond de l'accueil. Le jour où la VSL existe, on remplace <Faisceau /> par la vidéo
@@ -16,7 +25,7 @@ import { CALENDLY, VUES_TOTAL, CREATEURS } from '../donnees';
 
   <div class="accueil__contenu cadre">
     <h1 class="chiffre">
-      <em>{VUES_TOTAL}<span class="chiffre__trace" aria-hidden="true"><svg viewBox="0 0 1000 200" preserveAspectRatio="none" focusable="false"><path d="M0 132 C 210 70 560 34 1000 58 L 984 150 C 610 132 300 158 14 196 Z" fill="#772CE8"/></svg></span></em> <span class="chiffre__unite">de vues</span>
+      <em>{VUES_TOTAL}<span class="chiffre__trace" aria-hidden="true"><svg viewBox={`0 0 ${LARGEUR} ${HAUTEUR}`} preserveAspectRatio="none" focusable="false"><path d={trace} fill="#772CE8"/></svg></span></em> <span class="chiffre__unite">de vues</span>
     </h1>
     <p class="accroche">Monteur vidéo pour créateurs et marques</p>
 
@@ -37,6 +46,13 @@ import { CALENDLY, VUES_TOTAL, CREATEURS } from '../donnees';
     </div>
   </div>
 </section>
+
+{/* Comparaison du 22/12/2026, seulement en local : http://localhost:4321/?trace=sans affiche l'accueil sans tracé. */}
+{import.meta.env.DEV && (
+  <script is:inline>
+    if (new URLSearchParams(location.search).get('trace') === 'sans') document.querySelector('.chiffre__trace').remove();
+  </script>
+)}
 
 <style>
   .accueil { position: relative; min-height: 100svh; display: flex; isolation: isolate; }
@@ -64,20 +80,20 @@ import { CALENDLY, VUES_TOTAL, CREATEURS } from '../donnees';
     position: absolute; z-index: -1; pointer-events: none;
     left: -14vw; right: -0.25em; top: 20%; height: 84%;
   }
-  .chiffre__trace svg { width: 100%; height: 100%; }
+  .chiffre__trace svg { width: 100%; height: 100%; overflow: visible; }
   .chiffre__unite {
     display: inline-block; vertical-align: baseline;
     font-size: clamp(24px, 2.8vw, 40px); font-weight: 700; font-style: normal; letter-spacing: -0.01em;
     margin-left: 0.12em;
   }
-  .accroche { margin-top: clamp(24px, 4vh, 40px); font-size: clamp(19px, 1.7vw, 24px); font-weight: 500; max-width: 30ch; }
+  .accroche { margin-top: clamp(14px, 1.9vw, 30px); font-size: clamp(27px, 3.2vw, 48px); font-weight: 500; line-height: 1.12; letter-spacing: -0.02em; text-wrap: balance; }
 
   .accueil__bas {
     margin-top: clamp(28px, 5vh, 48px);
     display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; flex-wrap: wrap;
   }
 
-  /* Visages : couleurs naturelles, lumière et contraste harmonisés (réglages dans donnees.ts).
+  /* Visages : couleurs naturelles, lumière et contraste harmonisés (réglages dans styles/global.css).
      Au survol, un anneau blanc. */
   .visages { list-style: none; margin: 0; padding: 0; display: flex; gap: clamp(16px, 2vw, 28px); }
   .visage { display: grid; justify-items: center; gap: 10px; text-decoration: none; font-size: 15px; font-weight: 700; }

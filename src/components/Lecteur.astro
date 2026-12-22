@@ -1,0 +1,51 @@
+---
+// Fenêtre vidéo commune à tout le site. YouTube n'est chargé qu'au clic sur « Voir la vidéo ».
+// Format vertical par défaut ; ajouter data-format="horizontal" sur le lien pour une vidéo horizontale.
+---
+<dialog class="lecteur" data-lecteur aria-label="Vidéo">
+  <button class="lecteur__fermer" type="button">Fermer</button>
+  <div class="lecteur__cadre"></div>
+</dialog>
+
+<style is:global>
+  .lecteur {
+    --haut: min(82svh, calc(92vw * 16 / 9));
+    width: calc(var(--haut) * 9 / 16); max-width: none; max-height: none; margin: auto; padding: 0;
+    background: none; border: 0; color: var(--blanc); overflow: visible;
+  }
+  .lecteur[data-format="horizontal"] { width: min(92vw, calc(82svh * 16 / 9)); }
+  .lecteur::backdrop { background: rgb(10 10 14 / 0.9); }
+  .lecteur__cadre { aspect-ratio: 9 / 16; background: #000; }
+  .lecteur[data-format="horizontal"] .lecteur__cadre { aspect-ratio: 16 / 9; }
+  .lecteur__cadre iframe { display: block; width: 100%; height: 100%; border: 0; }
+  .lecteur__fermer {
+    display: block; min-height: 44px; margin-left: auto; padding: 0 4px;
+    background: none; border: 0; cursor: pointer; font-weight: 700; font-size: 17px;
+  }
+  /* La page ne défile pas derrière la vidéo. */
+  html:has(.lecteur[open]) { overflow: hidden; }
+</style>
+
+<script>
+  const fenetre = document.querySelector<HTMLDialogElement>('[data-lecteur]')!;
+  const cadre = fenetre.querySelector('.lecteur__cadre')!;
+
+  document.addEventListener('click', (e) => {
+    const lien = (e.target as Element).closest<HTMLElement>('[data-video]');
+    if (!lien || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    fenetre.dataset.format = lien.dataset.format || 'vertical';
+    const titre = lien.dataset.titre || 'Vidéo';
+    fenetre.setAttribute('aria-label', titre);
+    const iframe = document.createElement('iframe');
+    iframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(lien.dataset.video!)}?autoplay=1&rel=0&playsinline=1`;
+    iframe.title = titre;
+    iframe.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    iframe.allowFullscreen = true;
+    cadre.replaceChildren(iframe);
+    fenetre.showModal();
+  });
+  fenetre.querySelector('.lecteur__fermer')!.addEventListener('click', () => fenetre.close());
+  fenetre.addEventListener('click', (e) => { if (e.target === fenetre) fenetre.close(); });
+  fenetre.addEventListener('close', () => cadre.replaceChildren());
+</script>

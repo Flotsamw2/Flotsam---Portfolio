@@ -1,0 +1,212 @@
+---
+// Section créateurs : un créateur à la fois. La scène reste en place pendant qu'on défile
+// et les 4 créateurs se succèdent. Le défilement reste celui du navigateur.
+// Sur un écran très bas (téléphone à l'horizontale) ou sans JavaScript, ils s'affichent l'un sous l'autre.
+import { Image } from 'astro:assets';
+import { CREATEURS } from '../donnees';
+---
+<section class="createurs" aria-label="Créateurs" data-createurs style={`--nombre: ${CREATEURS.length}`}>
+  <!-- Repères invisibles : les liens (#popcorn, etc.) amènent le défilement au milieu du passage de chacun. -->
+  {CREATEURS.map((c, i) => <span class="repere" id={c.id} data-repere style={`--rang: ${i}`}></span>)}
+
+  <div class="scene" data-scene>
+    {CREATEURS.map((c, i) => (
+      <article
+        class:list={['createur', `createur--${c.id}`, { 'createur--enseigne': c.enseigne }]}
+        data-createur={c.id} data-etat={i === 0 ? 'actif' : 'apres'}
+        aria-labelledby={`nom-${c.id}`}
+        style={`--l: ${c.largeur}; --lm: ${c.largeurMobile ?? c.largeur}`}
+      >
+        <h2 class="createur__nom" id={`nom-${c.id}`}>
+          {c.largeurMobile ? c.nom.split(' ').map((mot, j) => <>{j > 0 && ' '}<span>{mot}</span></>) : c.nom}
+        </h2>
+        <figure class="createur__photo">
+          <Image class={c.enseigne ? undefined : `photo--${c.id}`} src={c.photo} alt={c.alt}
+            widths={[320, 480, 640, 900].filter((l) => l < c.photo.width).concat(c.photo.width)}
+            sizes="(max-width: 900px) 80vw, 640px" quality={82} loading="lazy" />
+        </figure>
+        <div class="createur__faits">
+          {c.personne && (
+            <p class="createur__personne">
+              {c.logo && <Image src={c.logo} alt={`Logo ${c.nom}`} width={56} height={56} densities={[1, 2, 3]} />}
+              <span>{c.personne}</span>
+            </p>
+          )}
+          <p class="createur__chiffre">{c.chiffre} <span>{c.libelle}</span></p>
+        </div>
+        <div class="createur__suite">
+          <p class="createur__phrase">{c.phrase}</p>
+          <a class="btn btn--clair" href={`https://www.youtube.com/shorts/${c.video}`}
+            data-video={c.video} data-titre={`${c.nom}, montage Flotsam Production`}>
+            <svg viewBox="0 0 14 16" aria-hidden="true"><path d="M0 0 14 8 0 16Z"/></svg>Voir la vidéo<span class="visuellement-cache"> de {c.nom}</span>
+          </a>
+        </div>
+      </article>
+    ))}
+
+    <nav class="choix" aria-label="Choisir un créateur">
+      <button class="choix__fleche" type="button" data-pas="-1" aria-label="Créateur précédent" aria-disabled="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg>
+      </button>
+      <ul>
+        {CREATEURS.map((c, i) => (
+          <li>
+            <a href={`#${c.id}`} data-choix={c.id} aria-current={i === 0 ? 'true' : undefined}>
+              <Image class={`photo--${c.id}`} src={c.visage} alt={c.nom} width={52} height={52} densities={[1, 2, 3]} />
+            </a>
+          </li>
+        ))}
+      </ul>
+      <button class="choix__fleche" type="button" data-pas="1" aria-label="Créateur suivant">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8"/></svg>
+      </button>
+      <p class="visuellement-cache" aria-live="polite" data-annonce></p>
+    </nav>
+  </div>
+</section>
+
+<style>
+  .createurs {
+    --marge: clamp(20px, 5vw, 72px);
+    --passage: 50svh; /* défilement consacré à chaque créateur */
+    position: relative;
+    height: calc(100svh + var(--nombre) * var(--passage));
+  }
+  .repere { position: absolute; left: 0; top: calc((var(--rang) + 0.5) * var(--passage)); }
+  .scene { position: sticky; top: 0; height: 100svh; overflow: clip; container-type: size; }
+
+  .createur { position: absolute; inset: 0; }
+  .createur__nom { font-weight: 900; font-size: var(--taille); line-height: 0.75; letter-spacing: -0.035em; white-space: nowrap; }
+  .createur__photo { margin: 0; }
+  .createur__photo img { width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; }
+  .createur__personne { display: flex; align-items: center; gap: 14px; font-weight: 700; line-height: 1.15; }
+  .createur__personne img { width: 56px; height: 56px; }
+  .createur__chiffre { font-weight: 900; line-height: 0.9; letter-spacing: -0.03em; white-space: nowrap; }
+  .createur__chiffre span { font-size: max(18px, 0.3em); font-weight: 700; letter-spacing: -0.01em; margin-left: -0.35em; }
+  .createur__phrase { line-height: 1.35; text-wrap: balance; }
+
+  .choix { position: absolute; display: flex; align-items: center; justify-content: space-between; }
+  .choix ul { list-style: none; margin: 0; padding: 0; display: flex; }
+  .choix a {
+    display: block; border-radius: 50%; overflow: hidden; background: var(--anthracite);
+    outline: 2px solid transparent; outline-offset: 3px; transition: outline-color 200ms var(--sortie);
+  }
+  .choix img { width: 100%; height: 100%; object-fit: cover; }
+  .choix a[aria-current="true"] { outline-color: var(--blanc); }
+  .choix a:focus-visible { outline: 3px solid var(--blanc); outline-offset: 5px; }
+  .choix__fleche {
+    display: grid; place-items: center; width: 48px; height: 48px; padding: 0; margin: 0;
+    background: none; border: 0; border-radius: 50%; cursor: pointer;
+    transition: background-color 180ms var(--sortie), opacity 180ms var(--sortie), transform 140ms var(--sortie);
+  }
+  .choix__fleche svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.5; }
+  .choix__fleche:active { transform: scale(0.94); }
+  .choix__fleche[aria-disabled="true"] { opacity: 0.3; cursor: default; }
+  @media (hover: hover) and (pointer: fine) {
+    .choix a:hover { outline-color: var(--blanc); }
+    .choix__fleche:not([aria-disabled="true"]):hover { background: var(--anthracite); }
+  }
+
+  /* ================= La scène fixe : un créateur à la fois ================= */
+  @media (min-height: 501px) and (scripting: enabled) {
+    /* Celui qui part s'efface vite, celui qui arrive glisse en place. Tout se coupe en plein vol sans saut. */
+    .createur { visibility: hidden; opacity: 0; transition: opacity 90ms linear, visibility 0s 90ms; }
+    .createur[data-etat="actif"] { visibility: visible; opacity: 1; transition: opacity 200ms var(--sortie), visibility 0s; }
+    .createur__nom, .createur__photo img { transition: transform 280ms var(--sortie); }
+    .createur[data-etat="apres"] .createur__nom { transform: translate3d(5cqw, 0, 0); }
+    .createur[data-etat="avant"] .createur__nom { transform: translate3d(-5cqw, 0, 0); }
+    .createur:not([data-etat="actif"]) .createur__photo img { transform: translate3d(0, 28px, 0); }
+  }
+
+  /* ----- Ordinateur : nom en haut, photo au centre, chiffre à gauche, phrase et vidéo à droite ----- */
+  @media (min-width: 901px) and (min-height: 501px) and (min-aspect-ratio: 1/1) and (scripting: enabled) {
+    .createur {
+      --taille: min(calc((100cqw - 2 * var(--marge)) / var(--l)), 42cqh);
+      --photo: 60cqh;
+      --recouvre: 0.2;
+    }
+    .scene { --bas: clamp(28px, 6cqh, 56px); --colonne: clamp(290px, 27cqw, 380px); }
+    .createur--popcorn { --photo: min(60cqh, 40cqw); }
+    .createur--nassim-sahili { --photo: min(68cqh, 43cqw); --decale: -1.5cqw; }
+    .createur--anyone { --photo: min(64cqh, calc(51cqw - 155px)); --decale: 4cqw; } /* décalé pour laisser voir la queue du « y » */
+
+    .createur__nom {
+      position: absolute; inset-inline: var(--marge); text-align: center;
+      bottom: calc(var(--photo) - var(--recouvre) * var(--taille));
+    }
+    .createur__photo { position: absolute; bottom: 0; left: calc(50% + var(--decale, 0px)); height: var(--photo); translate: -50% 0; }
+    .createur__photo img { width: auto; max-width: none; }
+
+    /* Enseigne de Luz : en rectangle sous le nom, sans passer devant. */
+    .createur--enseigne { --photo: 48cqh; }
+    .createur--enseigne .createur__photo { bottom: var(--bas); }
+    .createur--enseigne .createur__nom { bottom: calc(var(--bas) + var(--photo) + 5cqh); }
+
+    .createur__faits { position: absolute; left: var(--marge); bottom: var(--bas); display: grid; gap: 22px; }
+    .createur__personne { font-size: clamp(18px, 1.6vw, 24px); }
+    .createur__chiffre { font-size: clamp(60px, 6.4vw, 112px); }
+    .createur__suite {
+      position: absolute; right: var(--marge); width: var(--colonne); bottom: calc(var(--bas) + 88px);
+      display: grid; justify-items: start; gap: 24px;
+    }
+    .createur__phrase { font-size: clamp(18px, 1.5vw, 24px); }
+    .choix { right: var(--marge); bottom: var(--bas); width: var(--colonne); }
+    .choix__fleche:first-child { margin-left: -14px; }
+    .choix__fleche:last-of-type { margin-right: -14px; }
+    .choix ul { gap: clamp(8px, 1cqw, 14px); }
+    .choix a { width: clamp(44px, 3.7cqw, 52px); aspect-ratio: 1; }
+  }
+
+  /* ----- Téléphone et tablette droite : tout en colonne, le choix en bas à portée du pouce ----- */
+  @media ((max-width: 900px) or (max-aspect-ratio: 1/1)) and (min-height: 501px) and (scripting: enabled) {
+    .createur {
+      --taille: min(calc((100cqw - 2 * var(--marge)) / var(--lm)), 24cqh);
+      display: flex; flex-direction: column;
+      padding: clamp(20px, 4cqh, 40px) var(--marge) calc(84px + env(safe-area-inset-bottom));
+    }
+    .createur__nom { padding-top: 0.04em; margin-top: auto; } /* écran très haut : le vide va au-dessus du nom */
+    .createur__nom span { display: block; }
+    .createur__nom span + span { margin-top: 0.1em; }
+    .createur__photo { flex: 1 1 0; min-height: 0; margin: calc(var(--taille) * var(--recouvre, -0.17)) calc(var(--marge) * -1) 0; translate: var(--decale, 0px) 0; }
+    .createur--nassim-sahili { --taille: min(calc((100cqw - 2 * var(--marge)) / var(--lm)), 14cqh); } /* deux lignes */
+    .createur--popcorn { --recouvre: -0.09; } /* visage large : il couvre moins le nom */
+    .createur--anyone { --decale: 11cqw; }
+    .createur--anyone .createur__photo { max-height: 108cqw; } /* décalé pour laisser voir la queue du « y » */
+    .createur--enseigne .createur__photo { margin: 20px 0 0; max-height: calc(100cqw - 2 * var(--marge)); }
+    .createur--enseigne .createur__photo img { object-position: 0 0; }
+    .createur__faits { display: flex; flex-direction: row-reverse; align-items: flex-end; justify-content: space-between; margin-top: 18px; }
+    .createur__personne { gap: 10px; font-size: 15px; }
+    .createur__personne span { width: min-content; }
+    .createur__personne img { width: 40px; height: 40px; }
+    .createur__chiffre { font-size: clamp(48px, 14cqw, 92px); margin-right: auto; }
+    .createur__suite { display: grid; gap: 14px; margin-top: 12px; }
+    .createur__phrase { font-size: clamp(17px, 2.6cqw, 22px); }
+    .choix { left: calc(var(--marge) - 12px); width: min(calc(100cqw - 2 * var(--marge) + 24px), 440px); bottom: calc(14px + env(safe-area-inset-bottom)); }
+    .choix ul { gap: clamp(14px, 4.5cqw, 28px); }
+    .choix a { width: 44px; height: 44px; }
+  }
+
+  /* ================= Écran très bas, ou sans JavaScript : l'un sous l'autre ================= */
+  @media (max-height: 500px), (scripting: none) {
+    .createurs { height: auto; padding-block: 24px 48px; }
+    .scene { position: static; height: auto; overflow: visible; container-type: inline-size; }
+    .choix, .repere { display: none; }
+    .createur {
+      --taille: calc((100cqw - 2 * var(--marge)) / var(--l) * 0.62);
+      position: relative; inset: auto; padding: 32px var(--marge) 0;
+      display: grid; grid-template-columns: auto 1fr; column-gap: 32px; align-items: end;
+    }
+    .createur__nom { grid-column: 1 / -1; }
+    .createur__photo { grid-row: 2 / 4; height: 260px; width: 260px; margin-top: calc(var(--taille) * -0.17); }
+    .createur--enseigne .createur__photo { margin-top: 20px; }
+    .createur__faits { display: grid; gap: 14px; }
+    .createur__personne img { width: 44px; height: 44px; }
+    .createur__chiffre { font-size: 56px; }
+    .createur__suite { display: grid; justify-items: start; align-self: start; gap: 14px; margin-top: 12px; }
+  }
+</style>
+
+<script>
+  import { lancerCreateurs } from '../scripts/createurs';
+  lancerCreateurs();
+</script>

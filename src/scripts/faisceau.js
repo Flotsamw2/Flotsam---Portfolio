@@ -60,7 +60,7 @@ function normale(P, t) {
   const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1;
   return [-dy / l, dx / l];
 }
-function lisse(pts) {
+export function lisse(pts) {
   const f = (p) => p[0].toFixed(1) + ' ' + p[1].toFixed(1);
   let d = 'M' + f(pts[0]);
   for (let i = 1; i < pts.length - 1; i++) {
@@ -69,7 +69,7 @@ function lisse(pts) {
   }
   return d + 'L' + f(pts[pts.length - 1]) + 'Z';
 }
-function brin([ecart, croise, W, portion, couleur, pic, a, b], epine, m, w, h, u) {
+export function brin([ecart, croise, W, portion, couleur, pic, a, b], epine, m, w, h, u) {
   let P = epine.map(([x, y]) => [x * w, y * h]);
   const decalages = OUVERTURE.map((o, i) => (ecart * o + croise * (i / 5 - 0.5)) * m * u);
   P = P.map((p, i) => {
