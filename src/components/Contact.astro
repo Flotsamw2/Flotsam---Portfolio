@@ -1,0 +1,87 @@
+---
+// Contact : questions fréquentes, calendrier Calendly et adresse email.
+// Le calendrier n'est demandé à Calendly qu'à l'approche de la section (un écran avant).
+// Tant qu'il n'est pas affiché, ou s'il est bloqué, un lien vers Calendly reste visible à sa place.
+import { CALENDLY, EMAIL, QUESTIONS } from '../donnees';
+
+const calendrier = `${CALENDLY}?embed_type=Inline&hide_event_type_details=1&hide_gdpr_banner=1&primary_color=772ce8`;
+---
+<section class="contact cadre" id="contact" aria-labelledby="titre-contact">
+  <h2 id="titre-contact">Parlons de ton projet</h2>
+
+  <dl class="questions" id="faq">
+    {QUESTIONS.map(({ q, r }) => (
+      <div>
+        <dt>{q}</dt>
+        <dd>{r}</dd>
+      </div>
+    ))}
+  </dl>
+
+  <div class="calendrier" data-calendrier={calendrier}>
+    <a href={CALENDLY}>Ouvrir le calendrier sur Calendly</a>
+  </div>
+
+  <p class="ecrire">Tu préfères écrire&nbsp;? <a href={`mailto:${EMAIL}`}>{EMAIL}</a></p>
+</section>
+
+<script>
+  const zone = document.querySelector<HTMLElement>('[data-calendrier]');
+
+  if (zone) {
+    const cadre = document.createElement('iframe');
+    cadre.title = 'Calendrier pour réserver un appel';
+
+    // Calendly prévient quand il est prêt, et quand sa hauteur change (choix d'une date, formulaire).
+    window.addEventListener('message', (e) => {
+      if (e.origin !== 'https://calendly.com' || e.source !== cadre.contentWindow) return;
+      const { event, payload } = e.data ?? {};
+      if (typeof event !== 'string' || !event.startsWith('calendly.')) return;
+      zone.classList.add('est-pret');
+      const hauteur = parseInt(payload?.height, 10);
+      // Pendant son chargement, Calendly annonce parfois 26 px : jamais moins que la place réservée.
+      if (event === 'calendly.page_height' && hauteur > 0) cadre.style.height = `${Math.max(hauteur, 620)}px`;
+    });
+
+    const guetteur = new IntersectionObserver(([entree]) => {
+      if (!entree.isIntersecting) return;
+      guetteur.disconnect();
+      cadre.src = `${zone.dataset.calendrier}&embed_domain=${location.hostname}`;
+      zone.append(cadre);
+    }, { rootMargin: '100% 0px' });
+    guetteur.observe(zone);
+  }
+</script>
+
+<style>
+  .contact {
+    display: grid; grid-template-columns: 5fr 6fr; grid-template-rows: auto auto 1fr;
+    grid-template-areas: "titre calendrier" "questions calendrier" "ecrire calendrier";
+    column-gap: clamp(40px, 6vw, 96px);
+    padding-block: clamp(64px, 7vw, 104px);
+  }
+  h2 { grid-area: titre; font-size: clamp(36px, 5vw, 72px); font-weight: 700; line-height: 1; letter-spacing: -0.03em; text-wrap: balance; }
+
+  .questions { grid-area: questions; display: grid; gap: 28px; margin: clamp(32px, 3.6vw, 52px) 0 0; }
+  dt { font-size: 20px; font-weight: 700; line-height: 1.3; letter-spacing: -0.01em; }
+  dd { max-width: 54ch; margin: 6px 0 0; color: var(--gris); text-wrap: pretty; }
+
+  .ecrire { grid-area: ecrire; margin-top: clamp(32px, 3.6vw, 52px); color: var(--gris); }
+  .ecrire a { color: var(--blanc); font-weight: 700; text-underline-offset: 4px; white-space: nowrap; }
+
+  /* La place du calendrier est réservée : rien ne bouge quand il arrive. */
+  .calendrier { grid-area: calendrier; position: relative; min-height: 620px; }
+  .calendrier > a { position: absolute; inset: 0 0 auto; padding-block: 12px; text-underline-offset: 4px; }
+  .calendrier :global(iframe) { position: relative; display: block; width: 100%; height: 620px; border: 0; opacity: 0; transition: opacity 300ms var(--sortie); }
+  .calendrier.est-pret > a { visibility: hidden; }
+  .calendrier.est-pret :global(iframe) { opacity: 1; }
+
+  /* Tablette et téléphone : tout en colonne, le calendrier après les questions. */
+  @media (max-width: 960px) {
+    .contact { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "titre" "questions" "calendrier" "ecrire"; }
+    .questions { gap: 24px; }
+    .calendrier { margin-top: 40px; }
+    .ecrire { margin-top: 24px; }
+    .ecrire a { display: inline-block; padding-block: 10px; }
+  }
+</style>

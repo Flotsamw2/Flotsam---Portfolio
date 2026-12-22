@@ -1,0 +1,56 @@
+---
+// Pied de page : logo, Instagram, email et pages légales.
+// Les pages légales sont dans public/, aux mêmes adresses que sur l'ancien site.
+import { Image } from 'astro:assets';
+import logo from '../assets/logo-flotsam.png';
+import { EMAIL, INSTAGRAM } from '../donnees';
+---
+<footer class="pied cadre">
+  <a class="pied__logo" href="#accueil">
+    <Image src={logo} alt="Flotsam Production, retour en haut de la page" width={88} height={88} densities={[1, 2, 3]} />
+  </a>
+  <ul class="pied__contact">
+    <li>
+      <a class="pied__instagram" href={INSTAGRAM} target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect width="20" height="20" x="2" y="2" rx="5" />
+          <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+          <path d="M17.5 6.5h.01" />
+        </svg>
+      </a>
+    </li>
+    <li><a href={`mailto:${EMAIL}`}>{EMAIL}</a></li>
+  </ul>
+  <ul class="pied__legal">
+    <li><a href="/cgv.html">CGV</a></li>
+    <li><a href="/mentions-legales.html">Mentions légales</a></li>
+    <li><a href="/confidentialite.html">Politique de confidentialité</a></li>
+  </ul>
+</footer>
+
+<style>
+  .pied { display: flex; align-items: center; gap: 24px clamp(32px, 4vw, 64px); padding-block: 40px 56px; }
+  .pied__logo { flex: none; margin-left: -11px; border-radius: 50%; } /* le fichier du logo a une marge transparente */
+  .pied__logo img { width: 88px; height: 88px; }
+  ul { display: flex; flex-wrap: wrap; align-items: center; gap: 0 28px; margin: 0; padding: 0; list-style: none; }
+  ul a { display: inline-block; padding-block: 10px; text-decoration: none; }
+  .pied__contact { font-weight: 700; }
+  /* Zone de clic de 44 px, dessin de 28 px aligné sur la marge. */
+  ul .pied__instagram { display: grid; place-items: center; width: 44px; height: 44px; margin-left: -8px; padding: 0; transition: opacity 180ms var(--sortie); }
+  .pied__instagram svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .pied__legal { margin-left: auto; font-size: 15px; color: var(--gris); }
+  @media (hover: hover) and (pointer: fine) {
+    ul a:hover { text-decoration: underline; text-underline-offset: 4px; }
+    .pied__instagram:hover { opacity: 0.7; }
+    .pied__legal a:hover { color: var(--blanc); }
+  }
+
+  @media (max-width: 1100px) {
+    .pied { flex-direction: column; align-items: flex-start; }
+    .pied__legal { margin-left: 0; }
+  }
+  @media (max-width: 640px) {
+    .pied { padding-block: 24px 40px; }
+    ul { flex-direction: column; align-items: flex-start; }
+  }
+</style>

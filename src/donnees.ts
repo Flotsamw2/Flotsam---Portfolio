@@ -73,3 +73,27 @@ export const CREATIONS = [
   { titre: 'Motion design', video: 'wO-oqqznKmE' },
   { titre: 'Documentaire', video: '8I0VAkRG1y4' }
 ];
+
+export const EMAIL = 'contact@flotsam-production.com';
+export const INSTAGRAM = 'https://www.instagram.com/flotsam.prod/';
+
+// Questions fréquentes, reprises de l'ancien site et raccourcies (validées par Paul le 22/12/2026).
+// Les retours : les CGV (article 5.2) disent encore « illimité », à accorder à l'étape 5.
+export const QUESTIONS = [
+  {
+    q: 'Ça coûte combien\u00a0?',
+    r: "Ça dépend du projet. On en parle pendant l'appel, c'est gratuit, puis je t'envoie un devis."
+  },
+  {
+    q: 'Comment ça se passe\u00a0?',
+    r: "On définit le brief et la deadline pendant l'appel. Tu m'envoies tes rushes via SwissTransfer, je monte, et tu fais tes retours sur une plateforme dédiée. 48h après la publication, on regarde les stats ensemble."
+  },
+  {
+    q: 'Combien de temps pour livrer un projet\u00a0?',
+    r: 'En général, 48h pour un format court (30 à 90\u00a0secondes) et 5 à 7\u00a0jours ouvrés pour un format long (5 à 20\u00a0minutes).'
+  },
+  {
+    q: 'Et si ça ne me plaît pas\u00a0?',
+    r: "Deux séries de retours sont incluses. Au-\u2060delà, c'est 60\u00a0€ de l'heure. Une série de retours, c'est tous tes retours envoyés en une seule fois."
+  }
+];
