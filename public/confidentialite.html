@@ -190,6 +190,8 @@ a:hover { text-decoration: underline; }
 .footer__legal a:hover { color: var(--accent); text-decoration: none; }
 
 /* ---------- Responsive ---------- */
+/* Le titre ne passe pas sous le menu quand on arrive par le sommaire. */
+.article { scroll-margin-top: 110px; }
 @media (max-width: 880px) {
   .nav { padding: 12px 24px; }
   .nav__links { gap: 20px; }
@@ -200,7 +202,9 @@ a:hover { text-decoration: underline; }
   .footer__grid { grid-template-columns: 1fr 1fr; gap: 32px; }
 }
 @media (max-width: 560px) {
-  .nav__link, .nav__cta { font-size: 11px; }
+  /* Petit écran : logo et bouton seulement, les liens restent dans le pied de page. */
+  .nav__link { display: none; }
+  .nav__cta { font-size: 11px; white-space: nowrap; }
   .nav__brand img { width: 44px; height: 44px; }
   .footer__grid { grid-template-columns: 1fr; }
   .footer__strip { flex-direction: column; align-items: flex-start; gap: 16px; }
@@ -238,7 +242,7 @@ a:hover { text-decoration: underline; }
     durées de conservation. Engagement Flotsam Production sur la protection
     de tes données.
   </p>
-  <p class="hero__version">Version en vigueur au 28 mai 2025</p>
+  <p class="hero__version">Version en vigueur au 22 décembre 2026</p>
 </section>
 
 <nav class="toc" aria-label="Sommaire">
@@ -247,7 +251,7 @@ a:hover { text-decoration: underline; }
     <li><a class="toc__link" href="#art-1"><span class="toc__num">01</span>Responsable du traitement</a></li>
     <li><a class="toc__link" href="#art-2"><span class="toc__num">02</span>Données collectées et finalités</a></li>
     <li><a class="toc__link" href="#art-3"><span class="toc__num">03</span>Destinataires</a></li>
-    <li><a class="toc__link" href="#art-4"><span class="toc__num">04</span>Cookies</a></li>
+    <li><a class="toc__link" href="#art-4"><span class="toc__num">04</span>Cookies et mesure d'audience</a></li>
     <li><a class="toc__link" href="#art-5"><span class="toc__num">05</span>Droits</a></li>
     <li><a class="toc__link" href="#art-6"><span class="toc__num">06</span>Sécurité</a></li>
     <li><a class="toc__link" href="#art-7"><span class="toc__num">07</span>Durées de conservation</a></li>
@@ -299,15 +303,16 @@ a:hover { text-decoration: underline; }
     <span class="article__num">Article 03</span>
     <h2>Destinataires</h2>
     <p>Les données ne sont ni vendues, ni cédées à des tiers à des fins commerciales.</p>
-    <p><strong>Sous-traitants techniques</strong>&nbsp;: Vercel, Calendly, Google Meet.</p>
+    <p><strong>Sous-traitants techniques</strong>&nbsp;: Vercel, Calendly, Google Meet, YouTube (Google).</p>
     <p>Les éventuels transferts hors Union européenne sont encadrés par les <strong>clauses contractuelles types</strong> de la Commission européenne ou par le <strong>Data Privacy Framework</strong> (États-Unis), conformément aux articles 44 et suivants du RGPD.</p>
   </article>
 
   <article id="art-4" class="article">
     <span class="article__num">Article 04</span>
-    <h2>Cookies</h2>
-    <p>Le site n'utilise aucun cookie publicitaire ni traceur tiers.</p>
-    <p>Seuls les cookies strictement techniques et nécessaires au bon fonctionnement du site peuvent être déposés. Ils sont exemptés de consentement préalable au sens de la directive ePrivacy et des recommandations de la CNIL.</p>
+    <h2>Cookies et mesure d'audience</h2>
+    <p>Le site flotsam-production.com ne dépose aucun cookie publicitaire ni aucun cookie de mesure d'audience.</p>
+    <p>La fréquentation du site est mesurée avec Vercel Web Analytics, un service de l'hébergeur Vercel Inc. Cet outil fonctionne sans cookie. Il enregistre la page consultée, la page de provenance, la date et l'heure, la localisation approximative (pays, région, ville), le type d'appareil, le système et le navigateur. Le visiteur est reconnu par un code calculé à partir de sa requête, supprimé au bout de 24&nbsp;heures. Ces données servent uniquement à établir des statistiques de fréquentation.</p>
+    <p>Le calendrier de réservation est fourni par Calendly et les vidéos par YouTube. Ces contenus ne se chargent que lorsque le visiteur clique dessus. Ces services peuvent alors déposer leurs propres cookies ou traceurs, selon leur politique de confidentialité.</p>
   </article>
 
   <article id="art-5" class="article">

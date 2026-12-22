@@ -224,6 +224,8 @@ a:hover { text-decoration: underline; }
 .footer__legal a:hover { color: var(--accent); text-decoration: none; }
 
 /* ---------- Responsive ---------- */
+/* Le titre ne passe pas sous le menu quand on arrive par le sommaire. */
+.article { scroll-margin-top: 110px; }
 @media (max-width: 880px) {
   .nav { padding: 12px 24px; }
   .nav__links { gap: 20px; }
@@ -234,7 +236,9 @@ a:hover { text-decoration: underline; }
   .footer__grid { grid-template-columns: 1fr 1fr; gap: 32px; }
 }
 @media (max-width: 560px) {
-  .nav__link, .nav__cta { font-size: 11px; }
+  /* Petit écran : logo et bouton seulement, les liens restent dans le pied de page. */
+  .nav__link { display: none; }
+  .nav__cta { font-size: 11px; white-space: nowrap; }
   .nav__brand img { width: 44px; height: 44px; }
   .footer__grid { grid-template-columns: 1fr; }
   .footer__strip { flex-direction: column; align-items: flex-start; gap: 16px; }
@@ -272,7 +276,7 @@ a:hover { text-decoration: underline; }
     périmètre des prestations, tarifs, délais, droits d'auteur, paiement et
     résolution des litiges. À lire avant signature de devis.
   </p>
-  <p class="hero__version">Version en vigueur au 28 mai 2025</p>
+  <p class="hero__version">Version en vigueur au 22 décembre 2026</p>
 </section>
 
 <nav class="toc" aria-label="Sommaire">
@@ -358,7 +362,9 @@ a:hover { text-decoration: underline; }
     <p>Les prestations sont facturées au forfait, dont le montant est précisé dans le devis accepté par le Client. Ce forfait couvre l'ensemble des travaux définis dans le brief initial validé par les deux parties.</p>
     <p>Flotsam Production est un auto-entrepreneur bénéficiant de la franchise en base de TVA au titre de l'article 293 B du Code général des impôts. À ce titre, la TVA n'est pas applicable aux prestations facturées, et la mention «&nbsp;TVA non applicable – art. 293 B du CGI&nbsp;» figure sur chaque facture.</p>
     <h3>5.2 Révisions incluses</h3>
-    <p>Le forfait inclut un nombre illimité de révisions, dans la stricte limite du périmètre défini par le brief initial validé par les deux parties. Les révisions s'entendent comme des ajustements portant sur&nbsp;: la sélection des plans, le rythme du montage, les corrections colorimétriques mineures, les modifications de textes ou sous-titres, et les réglages audio.</p>
+    <p>Le forfait inclut deux séries de révisions, dans la stricte limite du périmètre défini par le brief initial validé par les deux parties. Une série de révisions correspond à l'ensemble des retours transmis par écrit par le Client, en une seule fois, sur une même version du montage. Les révisions s'entendent comme des ajustements portant sur&nbsp;: la sélection des plans, le rythme du montage, les corrections colorimétriques mineures, les modifications de textes ou sous-titres, et les réglages audio.</p>
+    <p>Au-delà de ces deux séries, les révisions sont facturées au temps passé, au tarif de 60&nbsp;€ de l'heure (TVA non applicable, art. 293 B du CGI). Flotsam Production indique au préalable au Client le temps estimé et ne commence qu'après son accord écrit.</p>
+    <p>La correction d'une erreur de Flotsam Production ou d'un élément non conforme au brief n'est pas décomptée des séries incluses. Si le devis prévoit un nombre de révisions différent, le devis s'applique.</p>
     <p>Ne constituent pas une révision, et feront l'objet d'une facturation complémentaire, toutes les demandes impliquant&nbsp;: un changement de format ou de destination du contenu, un changement de concept créatif ou de narration, l'ajout de séquences ou rushes non prévus au brief initial, ou toute modification substantielle du périmètre de la prestation initialement convenu.</p>
     <h3>5.3 Avenants tarifaires</h3>
     <p>Toute modification substantielle du projet fait l'objet d'un avenant écrit, signé par les deux parties avant la reprise des travaux. Cet avenant précise le montant supplémentaire et le nouveau délai de livraison. En l'absence d'accord sur l'avenant, la prestation est considérée comme terminée sur la base du brief initial.</p>
@@ -465,7 +471,7 @@ a:hover { text-decoration: underline; }
     <span class="article__num">Article 14</span>
     <h2>Médiation et règlement des litiges</h2>
     <p>En cas de litige, les parties s'engagent à rechercher une solution amiable avant toute action judiciaire.</p>
-    <p><strong>Pour les litiges B2C</strong>&nbsp;: le Client peut saisir le Médiateur des entreprises (<a href="https://www.mediateur-des-entreprises.fr" target="_blank" rel="noopener noreferrer">www.mediateur-des-entreprises.fr</a>) ou la plateforme européenne de règlement en ligne des litiges (<a href="https://ec.europa.eu/consumers/odr" target="_blank" rel="noopener noreferrer">ec.europa.eu/consumers/odr</a>).</p>
+    <p><strong>Pour les litiges B2C</strong>&nbsp;: le Client peut saisir le Médiateur des entreprises (<a href="https://www.mediateur-des-entreprises.fr" target="_blank" rel="noopener noreferrer">www.mediateur-des-entreprises.fr</a>).</p>
     <p><strong>Pour les litiges B2B</strong>&nbsp;: à défaut de résolution amiable dans un délai de 30 jours, tout différend sera soumis à la compétence exclusive des tribunaux du ressort de la Cour d'appel de Versailles.</p>
   </article>
 

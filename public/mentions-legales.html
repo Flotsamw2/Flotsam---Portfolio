@@ -193,6 +193,8 @@ a:hover { text-decoration: underline; }
 .footer__legal a:hover { color: var(--accent); text-decoration: none; }
 
 /* ---------- Responsive ---------- */
+/* Le titre ne passe pas sous le menu quand on arrive par le sommaire. */
+.article { scroll-margin-top: 110px; }
 @media (max-width: 880px) {
   .nav { padding: 12px 24px; }
   .nav__links { gap: 20px; }
@@ -203,7 +205,9 @@ a:hover { text-decoration: underline; }
   .footer__grid { grid-template-columns: 1fr 1fr; gap: 32px; }
 }
 @media (max-width: 560px) {
-  .nav__link, .nav__cta { font-size: 11px; }
+  /* Petit écran : logo et bouton seulement, les liens restent dans le pied de page. */
+  .nav__link { display: none; }
+  .nav__cta { font-size: 11px; white-space: nowrap; }
   .nav__brand img { width: 44px; height: 44px; }
   .footer__grid { grid-template-columns: 1fr; }
   .footer__strip { flex-direction: column; align-items: flex-start; gap: 16px; }
@@ -240,7 +244,7 @@ a:hover { text-decoration: underline; }
     Informations légales du site flotsam-production.com conformément à la loi
     n°&nbsp;2004-575 du 21 juin 2004 pour la Confiance dans l'Économie Numérique.
   </p>
-  <p class="hero__version">Version en vigueur au 28 mai 2025</p>
+  <p class="hero__version">Version en vigueur au 22 décembre 2026</p>
 </section>
 
 <nav class="toc" aria-label="Sommaire">
@@ -253,7 +257,7 @@ a:hover { text-decoration: underline; }
     <li><a class="toc__link" href="#art-5"><span class="toc__num">05</span>Propriété intellectuelle</a></li>
     <li><a class="toc__link" href="#art-6"><span class="toc__num">06</span>Responsabilité</a></li>
     <li><a class="toc__link" href="#art-7"><span class="toc__num">07</span>Données personnelles (RGPD)</a></li>
-    <li><a class="toc__link" href="#art-8"><span class="toc__num">08</span>Cookies</a></li>
+    <li><a class="toc__link" href="#art-8"><span class="toc__num">08</span>Cookies et mesure d'audience</a></li>
     <li><a class="toc__link" href="#art-9"><span class="toc__num">09</span>Droit applicable</a></li>
     <li><a class="toc__link" href="#art-10"><span class="toc__num">10</span>Mise à jour</a></li>
   </ul>
@@ -327,8 +331,8 @@ a:hover { text-decoration: underline; }
   <article id="art-7" class="article">
     <span class="article__num">Article 07</span>
     <h2>Données personnelles et RGPD</h2>
-    <p>Le site flotsam-production.com ne collecte pas de données personnelles via des formulaires ou outils de tracking automatisés à ce stade de son déploiement.</p>
-    <p>Toutefois, dans le cadre de la prise de contact par email (<a href="mailto:contact@flotsam-production.com">contact@flotsam-production.com</a>), les données transmises par l'utilisateur (nom, adresse email, message) sont utilisées exclusivement aux fins de répondre à la demande formulée. Elles ne sont ni cédées, ni vendues à des tiers.</p>
+    <p>Le site flotsam-production.com ne contient aucun formulaire qui lui soit propre. La mesure d'audience est décrite à l'article 8. La réservation d'un appel passe par Calendly, comme indiqué dans la Politique de Confidentialité.</p>
+    <p>Dans le cadre de la prise de contact par email (<a href="mailto:contact@flotsam-production.com">contact@flotsam-production.com</a>), les données transmises par l'utilisateur (nom, adresse email, message) sont utilisées exclusivement aux fins de répondre à la demande formulée. Elles ne sont ni cédées, ni vendues à des tiers.</p>
     <p>Conformément au Règlement (UE) 2016/679 du 27 avril 2016 (RGPD) et à la loi n° 78-17 du 6 janvier 1978 modifiée (loi Informatique et Libertés), tout utilisateur dispose d'un droit d'accès, de rectification, d'effacement, d'opposition et de portabilité sur ses données personnelles.</p>
     <p>Ces droits peuvent être exercés en adressant une demande écrite à&nbsp;: <a href="mailto:contact@flotsam-production.com">contact@flotsam-production.com</a>. En cas de réclamation, l'utilisateur peut saisir la CNIL – <a href="https://www.cnil.fr" target="_blank" rel="noopener noreferrer">www.cnil.fr</a>.</p>
     <p>Pour plus d'informations, consulter la <a href="./confidentialite.html">Politique de Confidentialité</a> accessible depuis le pied de page.</p>
@@ -336,10 +340,11 @@ a:hover { text-decoration: underline; }
 
   <article id="art-8" class="article">
     <span class="article__num">Article 08</span>
-    <h2>Cookies</h2>
-    <p>Le site flotsam-production.com n'utilise à ce stade aucun cookie de traçage, cookie publicitaire ou outil d'analyse d'audience tiers.</p>
-    <p>Des cookies strictement techniques et nécessaires au bon fonctionnement du site peuvent être déposés. Ils ne nécessitent pas le consentement préalable de l'utilisateur au sens de la directive ePrivacy et des recommandations de la CNIL.</p>
-    <p>En cas d'ajout ultérieur d'outils d'analyse ou de cookies non essentiels, les présentes mentions légales ainsi que la Politique de Confidentialité seront mises à jour et un bandeau de consentement sera intégré au site.</p>
+    <h2>Cookies et mesure d'audience</h2>
+    <p>Le site flotsam-production.com ne dépose aucun cookie publicitaire ni aucun cookie de mesure d'audience.</p>
+    <p>La fréquentation du site est mesurée avec Vercel Web Analytics, un service de l'hébergeur Vercel Inc. Cet outil fonctionne sans cookie. Il enregistre la page consultée, la page de provenance, la date et l'heure, la localisation approximative (pays, région, ville), le type d'appareil, le système et le navigateur. Le visiteur est reconnu par un code calculé à partir de sa requête, supprimé au bout de 24&nbsp;heures. Ces données servent uniquement à établir des statistiques de fréquentation.</p>
+    <p>Le calendrier de réservation est fourni par Calendly et les vidéos par YouTube. Ces contenus ne se chargent que lorsque le visiteur clique dessus. Ces services peuvent alors déposer leurs propres cookies ou traceurs, selon leur politique de confidentialité.</p>
+    <p>En cas d'ajout d'un outil nécessitant le consentement de l'utilisateur, les présentes mentions légales et la Politique de Confidentialité seront mises à jour et un bandeau de consentement sera intégré au site.</p>
   </article>
 
   <article id="art-9" class="article">
