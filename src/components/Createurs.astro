@@ -1,6 +1,7 @@
 ---
 // Section créateurs : un créateur à la fois. La scène reste en place pendant qu'on défile
 // et les 4 créateurs se succèdent. Le défilement reste celui du navigateur.
+// Au doigt, on peut aussi glisser vers la gauche ou la droite (scripts/createurs.js).
 // Sur un écran très bas (téléphone à l'horizontale) ou sans JavaScript, ils s'affichent l'un sous l'autre.
 import { Image } from 'astro:assets';
 import Brins from './Brins.astro';
@@ -140,6 +141,15 @@ import { CREATEURS } from '../donnees';
     .createur[data-etat="apres"] .createur__nom { transform: translate3d(5cqw, 0, 0); }
     .createur[data-etat="avant"] .createur__nom { transform: translate3d(-5cqw, 0, 0); }
     .createur:not([data-etat="actif"]) .createur__photo img { transform: translate3d(0, 28px, 0); }
+
+    /* Glissement au doigt : le vertical reste au navigateur, l'horizontal passe d'un créateur à l'autre.
+       Pendant le geste, aucune transition : le créateur et son voisin suivent le doigt, côte à côte. */
+    .scene { touch-action: pan-y pinch-zoom; }
+    .scene[data-glisse] .createur { transition: none; overflow: clip; will-change: transform; }
+    .scene[data-glisse] .createur:not([data-vu]) { visibility: hidden; opacity: 0; }
+    .scene[data-glisse] .createur[data-vu] { visibility: visible; opacity: 1; }
+    .scene[data-glisse] .createur .createur__nom,
+    .scene[data-glisse] .createur .createur__photo img { transition: none; transform: none; }
   }
 
   /* ----- Ordinateur : nom en haut, photo au centre, chiffre à gauche, phrase et vidéo à droite ----- */
