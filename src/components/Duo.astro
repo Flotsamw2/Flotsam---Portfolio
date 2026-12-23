@@ -28,8 +28,8 @@ import { VSL } from '../donnees';
   @media (min-width: 701px) and (max-aspect-ratio: 1/1) {
     .duo { --accueil: min(100svh, max(calc(940 * var(--u)), 68svh)); }
   }
-  /* Écran très allongé et téléphone à l'horizontale : la bande commence plus bas, sous le visage (voir Accueil.astro). */
-  @media (min-width: 701px) and (min-aspect-ratio: 9/4), (min-width: 701px) and (max-height: 500px) {
+  /* Écran large (Full HD et plus allongé) et téléphone à l'horizontale : la bande commence plus bas, sous le visage (voir Accueil.astro). */
+  @media (min-width: 701px) and (min-aspect-ratio: 7/4), (min-width: 701px) and (max-height: 500px) {
     .duo { --debut: calc(90 * var(--u)); }
   }
   @media (max-width: 700px) {

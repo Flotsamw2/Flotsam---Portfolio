@@ -91,9 +91,9 @@ const films = [film1, film2, film3, film4];
     .boutons .btn { min-height: calc(62 * var(--u)); font-size: calc(20 * var(--u)); }
   }
 
-  /* Écran très allongé et téléphone à l'horizontale : l'image est montrée dans toute sa hauteur, calée à droite
+  /* Écran large (Full HD et plus allongé) et téléphone à l'horizontale : l'image est montrée dans toute sa hauteur, calée à droite
      et fondue à gauche. Le visage passe à droite du « M », au-dessus de « de vues ». Chiffre réduit de 10 %. */
-  @media (min-width: 701px) and (min-aspect-ratio: 9/4), (min-width: 701px) and (max-height: 500px) {
+  @media (min-width: 701px) and (min-aspect-ratio: 7/4), (min-width: 701px) and (max-height: 500px) {
     .film {
       left: auto; width: calc(var(--accueil) * 16 / 9); transform: translateY(-4%);
       -webkit-mask: linear-gradient(90deg, transparent, #000 35%); mask: linear-gradient(90deg, transparent, #000 35%);
@@ -101,6 +101,10 @@ const films = [film1, film2, film3, film4];
     .trame { bottom: calc(-110 * var(--u)); }
     .vues { font-size: calc(236 * var(--u)); }
     .unite { left: calc(712 * var(--u)); font-size: calc(79 * var(--u)); }
+  }
+  /* Autour du Full HD, le visage reste au-dessus du « M » : image réduite de 6 % pour que la barbe ne le touche pas. */
+  @media (min-width: 701px) and (min-aspect-ratio: 7/4) and (max-aspect-ratio: 2/1) and (min-height: 501px) {
+    .film { bottom: 6%; width: calc(var(--accueil) * 0.94 * 16 / 9); }
   }
   /* Petit téléphone à l'horizontale : dessin mobile, la trame commence sous le visage. */
   @media (max-width: 700px) and (orientation: landscape) and (max-height: 500px) {
