@@ -1,0 +1,198 @@
+---
+// Un écran créateur : nom géant, photo, chiffre, phrase, vidéo, et les 4 visages pour passer de l'un à l'autre.
+// Popcorn se place dans <Duo>, après l'accueil, dont il partage le fond et la bande violette (pages/index.astro).
+import { Image } from 'astro:assets';
+import trameBlanche from '../assets/v2/createurs/trame-blanche.webp';
+import trameNuit from '../assets/v2/createurs/trame-nuit.webp';
+import trameViolette from '../assets/v2/createurs/trame-violette.webp';
+import { CREATEURS } from '../donnees';
+
+interface Props { id: string }
+const { id } = Astro.props;
+const rang = CREATEURS.findIndex((c) => c.id === id);
+if (rang < 0) throw new Error(`Créateur inconnu : ${id}`);
+const c = CREATEURS[rang];
+const n = CREATEURS.length;
+const precedent = CREATEURS[(rang + n - 1) % n];
+const suivant = CREATEURS[(rang + 1) % n];
+
+// Habillage propre à chaque écran : classes de fond, trame de points, couleur du bouton.
+const HABITS: Record<string, { fond?: string; trame?: ImageMetadata; clair?: boolean }> = {
+  'popcorn': { trame: trameBlanche },
+  'nassim-sahili': { fond: 'papier grain' },
+  'anyone': { fond: 'grain', trame: trameNuit, clair: true },
+  'luz-world': { fond: 'grain', trame: trameViolette }
+};
+const habit = HABITS[id];
+const [mot1, mot2] = c.nom.split(' ');
+---
+<article class:list={['createur', `createur--${id}`, habit.fond]} id={id} aria-labelledby={`nom-${id}`}>
+  <div class="aplat">
+    {habit.trame && <Image class="trame" src={habit.trame} alt="" widths={[960, 1440, 1920, habit.trame.width].filter((l, i, t) => l <= habit.trame!.width && t.indexOf(l) === i)}
+      sizes="(max-width: 700px) 900px, 100vw" quality={80} loading="lazy" />}
+  </div>
+  <Image class="photo" src={c.photo} alt={c.alt} widths={[480, 720, c.photo.width].filter((l, i, t) => l <= c.photo.width && t.indexOf(l) === i)}
+    sizes={c.tailles} quality={85} loading="lazy" />
+  {id === 'popcorn' && <div class="sol"></div>}
+
+  <h2 class="nom" id={`nom-${id}`}>{mot2 ? <><span class="mot1">{mot1}</span> <span class="mot2">{mot2}</span></> : c.nom}</h2>
+
+  <div class="infos">
+    {c.personne && <p class="personne">{c.personne}</p>}
+    <p class="chiffre">{c.chiffre}<span class="visuellement-cache"> </span><small>{c.libelle}</small></p>
+    <p class="phrase">{c.phrase}</p>
+    <div class="actions">
+      <a class:list={['btn', { 'btn--clair': habit.clair }]} href={`https://www.youtube.com/shorts/${c.video}`}
+        data-video={c.video} data-titre={`${c.nom}, montage Flotsam Production`}>
+        <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg>Voir la vidéo<span class="visuellement-cache"> de {c.nom}</span></a>
+      <nav class="choix" aria-label="Choisir un créateur">
+        <a class="fleche" href={`#${precedent.id}`} aria-label={`Créateur précédent : ${precedent.nom}`}>
+          <svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+        <ul>
+          {CREATEURS.map((v) => (
+            <li><a href={`#${v.id}`} aria-current={v.id === id ? 'true' : undefined}>
+              <Image src={v.visage} alt={v.nom} width={80} height={80} densities={[1, 2, 3]} loading="lazy" /></a></li>
+          ))}
+        </ul>
+        <a class="fleche" href={`#${suivant.id}`} aria-label={`Créateur suivant : ${suivant.nom}`}>
+          <svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+      </nav>
+    </div>
+  </div>
+</article>
+
+<style>
+  /* Chaque écran commence en biais, par-dessus le bas du précédent. */
+  .createur {
+    --biais: calc(70 * var(--u));
+    position: relative; overflow: hidden; height: calc(900 * var(--u)); margin-top: calc(-1 * var(--biais));
+    clip-path: polygon(0 var(--biais), 100% 0, 100% 100%, 0 100%);
+  }
+  .aplat, .photo, .nom, .mot1, .mot2, .infos, .sol { position: absolute; }
+  .aplat { inset: 0; }
+  .trame { position: absolute; left: 0; top: 0; width: 100%; max-width: none; height: auto; }
+  .photo { max-width: none; height: auto; z-index: 2; }
+  .nom, .mot1, .mot2 { font-weight: 900; letter-spacing: -0.045em; line-height: 0.8; white-space: nowrap; }
+  /* Le nom en deux mots se place mot par mot : le titre lui-même ne prend pas de place. */
+  .nom:has(.mot1) { position: static; }
+  .infos { z-index: 5; }
+
+  .personne { font-weight: 700; font-size: max(18px, calc(24 * var(--u))); line-height: 1.2; }
+  .chiffre {
+    margin: calc(14 * var(--u)) 0 calc(20 * var(--u)); white-space: nowrap;
+    font-weight: 900; font-size: calc(150 * var(--u)); letter-spacing: -0.04em; line-height: 0.9;
+  }
+  .chiffre small { margin-left: 0.25em; font-weight: 700; font-size: 0.36em; letter-spacing: -0.02em; }
+  .phrase { text-wrap: balance; margin-bottom: calc(28 * var(--u)); font-size: max(16px, calc(27 * var(--u))); line-height: 1.25; letter-spacing: -0.01em; }
+
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: calc(14 * var(--u)) calc(22 * var(--u)); width: calc(640 * var(--u)); }
+  .actions .btn { min-height: max(48px, calc(56 * var(--u))); padding: 0 calc(26 * var(--u)); }
+  .choix, .choix ul { display: flex; align-items: center; }
+  .choix, .choix :is(a, li) { flex: none; }
+  .choix { gap: calc(2 * var(--u)); }
+  .choix ul { gap: calc(6 * var(--u)); margin: 0; padding: 0; list-style: none; }
+  .choix li a { display: block; transition: transform 200ms var(--sortie); }
+  .choix li a[aria-current] { box-shadow: 0 calc(8 * var(--u)) 0 0 currentColor; }
+  .choix img { width: max(44px, calc(56 * var(--u))); height: max(44px, calc(56 * var(--u))); object-fit: cover; }
+  .fleche { display: flex; align-items: center; justify-content: center; width: max(44px, calc(40 * var(--u))); height: max(44px, calc(56 * var(--u))); }
+  @media (hover: hover) and (pointer: fine) { .choix li a:hover { transform: translateY(-6px); } }
+
+  /* Popcorn : la bande violette de <Duo> passe entre la trame et la photo. */
+  .createur--popcorn { clip-path: none; }
+  .createur--popcorn .aplat {
+    opacity: 0.16; transform: scaleX(-1);
+    -webkit-mask: linear-gradient(180deg, transparent 6%, #000 46%); mask: linear-gradient(180deg, transparent 6%, #000 46%);
+  }
+  .createur--popcorn .photo { top: calc(26 * var(--u)); right: calc(-4 * var(--u)); width: calc(744 * var(--u)); }
+  .sol { inset: auto 0 0 0; z-index: 3; height: calc(260 * var(--u)); background: var(--nuit); clip-path: polygon(0 calc(70 * var(--u)), 100% 0, 100% 100%, 0 100%); }
+  .createur--popcorn .nom {
+    left: calc(34 * var(--u)); bottom: calc(58 * var(--u)); z-index: 6; font-size: calc(350 * var(--u));
+    -webkit-text-stroke: calc(22 * var(--u)) var(--nuit); paint-order: stroke fill;
+  }
+  .createur--popcorn .infos { left: calc(56 * var(--u)); top: calc(132 * var(--u)); width: calc(480 * var(--u)); }
+
+  /* Nassim Sahili : le prénom derrière lui, le nom devant. */
+  .createur--nassim-sahili .aplat { inset: 0 calc(-60 * var(--u)) 0 auto; width: calc(560 * var(--u)); background: var(--violet); transform: skewX(-9deg); }
+  .createur--nassim-sahili .photo { left: calc(806 * var(--u)); top: calc(60 * var(--u)); width: calc(500 * var(--u)); }
+  .createur--nassim-sahili .mot1 { left: calc(34 * var(--u)); top: calc(150 * var(--u)); z-index: 1; font-size: calc(266 * var(--u)); }
+  .createur--nassim-sahili .mot2 {
+    right: calc(40 * var(--u)); bottom: calc(64 * var(--u)); z-index: 6; font-size: calc(270 * var(--u)); color: var(--blanc);
+    -webkit-text-stroke: calc(18 * var(--u)) var(--violet); paint-order: stroke fill;
+  }
+  .createur--nassim-sahili .infos { left: calc(56 * var(--u)); bottom: calc(66 * var(--u)); width: calc(420 * var(--u)); }
+
+  /* Anyone : la photo passe devant le nom. */
+  .createur--anyone { background: var(--violet); }
+  .createur--anyone .photo { left: calc(-40 * var(--u)); bottom: 0; width: calc(852 * var(--u)); }
+  .createur--anyone .nom { right: calc(40 * var(--u)); top: calc(118 * var(--u)); font-size: calc(284 * var(--u)); }
+  .createur--anyone .infos { left: calc(820 * var(--u)); top: calc(470 * var(--u)); width: calc(560 * var(--u)); }
+
+  /* Luz World : l'enseigne telle quelle, bords nets. */
+  .createur--luz-world { background: var(--nuit); }
+  .createur--luz-world .aplat { left: calc(760 * var(--u)); }
+  .createur--luz-world .trame { height: 100%; object-fit: cover; object-position: 0 0; }
+  .createur--luz-world .photo { left: 0; top: 0; width: calc(900 * var(--u)); height: calc(900 * var(--u)); }
+  .createur--luz-world .nom {
+    position: absolute; left: calc(930 * var(--u)); top: calc(128 * var(--u)); z-index: 3; width: min-content;
+    font-size: calc(176 * var(--u)); line-height: 0.84; white-space: normal;
+  }
+  .createur--luz-world :is(.mot1, .mot2) { position: static; line-height: inherit; }
+  .createur--luz-world .infos { left: calc(944 * var(--u)); top: calc(476 * var(--u)); width: calc(460 * var(--u)); }
+  .createur--luz-world .chiffre { font-size: calc(112 * var(--u)); }
+  .createur--luz-world .actions { width: calc(460 * var(--u)); }
+
+  /* Tablette et téléphone à l'horizontale, non dessinés : même mise en page qu'ordinateur. Les textes et les boutons
+     gardent une taille lisible, les visages passent sous le bouton, et l'écran gagne la hauteur (--plus) que ça demande. */
+  @media (min-width: 701px) and (max-width: 1100px) {
+    .createur { --plus: calc(188px - 200 * var(--u)); height: calc(900 * var(--u) + var(--plus)); }
+    .createur .actions { width: 100%; }
+    .createur--popcorn .photo { top: calc(26 * var(--u) + var(--plus)); }
+    .createur--nassim-sahili .photo { top: calc(60 * var(--u) + var(--plus)); }
+    .createur--nassim-sahili .aplat { right: calc(-60 * var(--u) - 0.2 * var(--plus)); width: calc(560 * var(--u) + 0.2 * var(--plus)); }
+    .createur--anyone .trame { height: 100%; object-fit: cover; object-position: 0 100%; }
+    .createur--luz-world { --plus: 0px; }
+    .createur--luz-world .nom { top: calc(223 * var(--u) - 68px); }
+    .createur--luz-world .infos { left: calc(920 * var(--u)); top: calc(613 * var(--u) - 98px); width: calc(510 * var(--u)); }
+    .createur--luz-world .fleche { width: 32px; }
+    .createur--luz-world :is(.choix, .choix ul) { gap: 2px; }
+  }
+
+  @media (max-width: 700px) {
+    .createur { --biais: calc(24 * var(--u)); height: auto; min-height: calc(760 * var(--u)); }
+    .createur .infos { position: relative; inset: auto; width: auto; padding: 0 calc(18 * var(--u)) calc(30 * var(--u)); }
+    .createur .chiffre { font-size: calc(76 * var(--u)); }
+    .phrase { font-size: calc(20 * var(--u)); }
+    .createur .actions { width: auto; }
+    .actions .btn { width: 100%; }
+    .choix { width: 100%; justify-content: space-between; padding-bottom: calc(20 * var(--u)); }
+
+    .createur--popcorn { padding-top: calc(470 * var(--u)); }
+    .createur--popcorn .photo { top: calc(34 * var(--u)); right: 0; width: calc(364 * var(--u)); }
+    .sol { top: calc(420 * var(--u)); height: auto; }
+    .createur--popcorn .nom { left: calc(8 * var(--u)); bottom: auto; top: calc(356 * var(--u)); font-size: calc(97 * var(--u)); -webkit-text-stroke-width: calc(10 * var(--u)); }
+    .createur--popcorn .infos { padding-top: calc(6 * var(--u)); }
+    /* Fond uni sous les textes, par-dessus le bas des photos. */
+    .createur--popcorn::before, .createur--anyone::before { content: ""; position: absolute; inset: calc(404 * var(--u)) 0 0 0; z-index: 4; background: var(--nuit); }
+
+    .createur--nassim-sahili { padding-top: calc(548 * var(--u)); }
+    .createur--nassim-sahili .aplat { right: calc(-70 * var(--u)); bottom: auto; width: calc(250 * var(--u)); height: calc(548 * var(--u)); }
+    .createur--nassim-sahili .photo { left: calc(96 * var(--u)); top: calc(118 * var(--u)); width: calc(250 * var(--u)); }
+    .createur--nassim-sahili .mot1 { left: calc(10 * var(--u)); top: calc(54 * var(--u)); font-size: calc(104 * var(--u)); }
+    .createur--nassim-sahili .mot2 {
+      right: calc(8 * var(--u)); bottom: auto; top: calc(432 * var(--u)); font-size: calc(116 * var(--u)); color: var(--nuit);
+      -webkit-text-stroke: calc(10 * var(--u)) var(--blanc);
+    }
+    .createur--nassim-sahili .infos { padding-top: calc(14 * var(--u)); background: var(--blanc) url("../assets/v2/papier.jpg") 0 0 / 900px; }
+
+    .createur--anyone { padding-top: calc(500 * var(--u)); }
+    .createur--anyone .trame { width: calc(900 * var(--u)); }
+    .createur--anyone .photo { left: calc(-20 * var(--u)); bottom: auto; top: calc(128 * var(--u)); width: calc(400 * var(--u)); }
+    .createur--anyone .nom { right: auto; left: calc(12 * var(--u)); top: calc(62 * var(--u)); font-size: calc(104 * var(--u)); }
+    .createur--anyone::before { top: calc(470 * var(--u)); background: var(--violet); }
+
+    .createur--luz-world { padding-top: calc(492 * var(--u)); }
+    .createur--luz-world .photo { width: calc(390 * var(--u)); height: calc(390 * var(--u)); }
+    .createur--luz-world .aplat { left: 0; top: calc(360 * var(--u)); }
+    .createur--luz-world .nom { left: calc(14 * var(--u)); top: calc(404 * var(--u)); width: auto; font-size: calc(78 * var(--u)); white-space: nowrap; }
+  }
+</style>

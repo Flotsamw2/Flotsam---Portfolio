@@ -1,14 +1,14 @@
 // Liens, chiffres et créateurs du site, à un seul endroit.
 // Chiffres : uniquement ceux de la partie 13 du brandbook, à revérifier par Paul avant la mise en ligne.
 // Phrases : validées par Paul le 20 et le 22/12/2026.
-import popcorn from './assets/createurs/popcorn.jpg';
-import nassim from './assets/createurs/nassim.jpg';
-import anyone from './assets/createurs/anyone.jpg';
-import luz from './assets/createurs/luz.jpg';
-import popcornPhoto from './assets/createurs/popcorn-detoure.png';
-import nassimPhoto from './assets/createurs/nassim-detoure.png';
-import anyonePhoto from './assets/createurs/anyone-detoure.png';
-import luzEnseigne from './assets/createurs/luz-enseigne.jpg';
+import popcorn from './assets/v2/createurs/visage-popcorn.webp';
+import nassim from './assets/v2/createurs/visage-nassim-sahili.webp';
+import anyone from './assets/v2/createurs/visage-anyone.webp';
+import luz from './assets/v2/createurs/visage-luz-world.webp';
+import popcornPhoto from './assets/v2/createurs/popcorn.webp';
+import nassimPhoto from './assets/v2/createurs/nassim-sahili.webp';
+import anyonePhoto from './assets/v2/createurs/anyone.webp';
+import luzEnseigne from './assets/v2/createurs/luz-world.webp';
 import presentation from './assets/creations/presentation-de-service.jpg';
 import motion from './assets/creations/motion-design.jpg';
 import documentaire from './assets/creations/documentaire.jpg';
@@ -23,54 +23,49 @@ export const VSL = '';
 
 export interface Createur {
   nom: string;
-  id: string;
-  visage: ImageMetadata;      // petit visage rond
+  id: string;                 // ancre de son écran ; les pages légales mènent à #popcorn
+  visage: ImageMetadata;      // petit visage de la barre de choix
   photo: ImageMetadata;       // grande image de son écran
+  tailles: string;            // largeur de la photo à l'écran, pour charger la bonne taille
   alt: string;
-  enseigne?: boolean;         // image en rectangle, posée sous le nom au lieu de passer devant
   chiffre: string;
   libelle: string;            // toujours affiché collé au chiffre
   phrase: string;
   video: string;              // identifiant YouTube ; les 4 vidéos sont verticales
-  largeur: number;            // largeur du nom en Satoshi Black, en em : sert à l'ajuster à l'écran
-  largeurMobile?: number;     // idem quand le nom passe sur deux lignes
   personne?: string;          // nom de la personne, en petit, quand elle n'est pas le titre
-  brins?: string;             // composition de brins autour de la photo (scripts/compositions.js)
 }
 
-// Photos en couleurs naturelles (décision de Paul du 20/12/2026).
-// Le réglage de lumière et de contraste de chaque photo est dans styles/global.css (.photo--…).
+// Photos en couleurs naturelles (décision de Paul du 20/12/2026), images de la maquette validée le 23/12/2026.
+// La place de chaque élément est dans components/Createur.astro.
 export const CREATEURS: Createur[] = [
   {
     nom: 'Popcorn', id: 'popcorn', visage: popcorn,
-    photo: popcornPhoto, alt: 'Domingo, présentateur de Popcorn',
-    personne: 'Domingo', brins: 'popcorn',
-    chiffre: '770K', libelle: 'abonnés',
+    photo: popcornPhoto, tailles: '(max-width: 700px) 94vw, 52vw', alt: 'Domingo, présentateur de Popcorn',
+    personne: 'Domingo', chiffre: '770K', libelle: 'abonnés',
     phrase: 'Carte blanche sur les formats courts de Popcorn',
-    video: 'yBt9RrIw3m0', largeur: 3.87
+    video: 'yBt9RrIw3m0'
   },
   {
     nom: 'Nassim Sahili', id: 'nassim-sahili', visage: nassim,
-    photo: nassimPhoto, alt: 'Nassim Sahili', brins: 'nassim',
+    photo: nassimPhoto, tailles: '(max-width: 700px) 64vw, 35vw', alt: 'Nassim Sahili',
     chiffre: '1,18M', libelle: 'abonnés',
     phrase: 'Formats courts et publicités pour le lancement de Fitmass Builder',
-    video: 'NWSIueuVam8', largeur: 5.92, largeurMobile: 3.31
+    video: 'NWSIueuVam8'
   },
   {
     nom: 'Anyone', id: 'anyone', visage: anyone,
-    photo: anyonePhoto, alt: "Théo Fernandez, fondateur d'Anyone",
-    personne: 'Théo Fernandez', brins: 'anyone',
-    chiffre: '+1,7M', libelle: 'vues',
+    photo: anyonePhoto, tailles: '(max-width: 700px) 103vw, 60vw', alt: "Théo Fernandez, fondateur d'Anyone",
+    personne: 'Théo Fernandez', chiffre: '+1,7M', libelle: 'vues',
     phrase: "Formats courts pour l'école d'acting en ligne de Théo Fernandez",
-    video: 'Y4gcH0TBm4o', largeur: 3.45
+    video: 'Y4gcH0TBm4o'
   },
   {
     // Provisoire : l'enseigne sera remplacée quand Paul fournira une photo nette ou le logo.
     nom: 'Luz World', id: 'luz-world', visage: luz,
-    photo: luzEnseigne, alt: 'Enseigne Luz World', enseigne: true, brins: 'luz',
+    photo: luzEnseigne, tailles: '(max-width: 700px) 100vw, 63vw', alt: 'Enseigne de Luz World',
     chiffre: '+240k', libelle: 'vues',
     phrase: 'Les meilleurs moments de ses lives, montés en shorts',
-    video: '2S6OUPogovY', largeur: 4.55
+    video: '2S6OUPogovY'
   }
 ];
 

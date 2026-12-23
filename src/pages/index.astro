@@ -4,7 +4,7 @@ import Base from '../layouts/Base.astro';
 import Entete from '../components/Entete.astro';
 import Duo from '../components/Duo.astro';
 import Accueil from '../components/Accueil.astro';
-import Createurs from '../components/Createurs.astro';
+import Createur from '../components/Createur.astro';
 import Creations from '../components/Creations.astro';
 import Contact from '../components/Contact.astro';
 import Pied from '../components/Pied.astro';
@@ -18,8 +18,11 @@ import Lecteur from '../components/Lecteur.astro';
   <main>
     <Duo>
       <Accueil />
+      <Createur id="popcorn" />
     </Duo>
-    <Createurs />
+    <Createur id="nassim-sahili" />
+    <Createur id="anyone" />
+    <Createur id="luz-world" />
     <Creations />
     <Contact />
   </main>
