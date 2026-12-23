@@ -1,21 +1,29 @@
-/* Base commune du site Flotsam Production (brandbook v2, direction A « Tracé »).
+/* Base commune du site Flotsam Production, refonte v2 (maquette validée le 23/12/2026).
    Polices : seulement les graisses utilisées. En WOFF2 ; les originaux OTF sont dans fonts/. */
 
 @font-face { font-family: "Satoshi"; src: url("../assets/fonts/Satoshi-Medium.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
 @font-face { font-family: "Satoshi"; src: url("../assets/fonts/Satoshi-Bold.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
 @font-face { font-family: "Satoshi"; src: url("../assets/fonts/Satoshi-Black.woff2") format("woff2"); font-weight: 900; font-style: normal; font-display: swap; }
-@font-face { font-family: "Satoshi"; src: url("../assets/fonts/Satoshi-BlackItalic.woff2") format("woff2"); font-weight: 900; font-style: italic; font-display: swap; }
 
 :root {
-  /* Palette, partie 3 du brandbook */
+  /* Unité de la maquette : 1 px du dessin, agrandi avec la largeur de l'écran.
+     Le dessin ordinateur fait 1440 de large, le dessin mobile 390. */
+  --u: calc(100vw / 1440);
   --violet: #772CE8;      /* couleur signature, intouchable */
-  --nuit: #1A1B22;        /* fond principal */
-  --anthracite: #272932;  /* plans lointains, surfaces secondaires */
+  --nuit: #1A1B22;
+  --anthracite: #272932;
   --blanc: #FEFEFE;
   --gris: #9C9DA3;        /* texte secondaire uniquement */
-  /* Courbes, partie 10 */
+  --contour: #F2CD60;     /* contour de navigation au clavier, foncé sur le papier */
   --sortie: cubic-bezier(0.16, 1, 0.3, 1);
   --bascule: cubic-bezier(0.65, 0, 0.35, 1);
+}
+@media (max-width: 700px) { :root { --u: calc(100vw / 390); } }
+/* Même unité, mesurée sans la barre de défilement (15 px sous Windows) : rien ne se décale. */
+@supports (width: 1cqw) {
+  body { container-type: inline-size; }
+  body > * { --u: calc(100cqw / 1440); }
+  @media (max-width: 700px) { body > * { --u: calc(100cqw / 390); } }
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -24,12 +32,11 @@ body {
   margin: 0;
   background: var(--nuit);
   color: var(--blanc);
-  font-family: "Satoshi", system-ui, sans-serif;
-  font-size: 17px;
+  font-family: "Satoshi", "Helvetica Neue", Arial, sans-serif;
+  font-size: max(16px, calc(18 * var(--u)));
   font-weight: 500;
-  line-height: 1.5;
+  line-height: 1.35;
   -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
   overflow-x: clip;
 }
 img, svg { display: block; max-width: 100%; }
@@ -37,7 +44,23 @@ a { color: inherit; }
 h1, h2, h3, p { margin: 0; }
 button { font: inherit; color: inherit; }
 ::selection { background: var(--violet); color: var(--blanc); }
-:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+:focus-visible { outline: 3px solid var(--contour); outline-offset: 3px; }
+
+/* Icône posée à côté d'un texte, à sa taille. */
+.icone { width: 1.25em; height: 1.25em; flex: none; }
+
+/* Grain, posé sur toute une section sombre ou violette. L'élément doit être en position relative. */
+.grain::after {
+  content: ""; position: absolute; inset: 0; z-index: 50; pointer-events: none;
+  background: url("../assets/v2/grain.webp") 0 0 / 300px;
+}
+
+/* Papier : fond clair des sections blanches. */
+.papier {
+  --contour: #7A5600;
+  color: var(--nuit);
+  background: var(--blanc) url("../assets/v2/papier.jpg") 0 0 / 900px;
+}
 
 .cadre { width: 100%; max-width: 1440px; margin: 0 auto; padding-inline: clamp(20px, 5vw, 72px); }
 
@@ -56,23 +79,28 @@ button { font: inherit; color: inherit; }
 .photo--anyone { filter: contrast(0.92); }
 .photo--luz-world { filter: brightness(1.04) contrast(1.06); }
 
-/* Bouton principal : violet plein, texte blanc (contraste 6,29). */
+/* Bouton à coin coupé : violet plein, texte blanc (contraste 6,29).
+   Le contour clavier est dessiné à l'intérieur, sinon la découpe le cacherait. */
 .btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: 12px;
-  min-height: 56px; padding: 0 30px;
+  --coin: calc(16 * var(--u));
+  display: inline-flex; align-items: center; justify-content: center; gap: calc(12 * var(--u));
+  min-height: max(48px, calc(60 * var(--u))); padding: 0 max(20px, calc(32 * var(--u)));
   background: var(--violet); color: var(--blanc);
-  border: 0; border-radius: 999px; cursor: pointer;
-  font-weight: 700; font-size: 17px; line-height: 1; text-decoration: none; white-space: nowrap;
-  transition: background-color 180ms var(--sortie), transform 140ms var(--sortie);
+  border: 0; cursor: pointer;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--coin)), calc(100% - var(--coin)) 100%, 0 100%);
+  font-weight: 700; font-size: max(16px, calc(20 * var(--u))); line-height: 1.35; text-decoration: none; white-space: nowrap;
+  transition: background-color 200ms var(--sortie), color 200ms var(--sortie), transform 200ms var(--sortie);
 }
 .btn:active { transform: scale(0.97); }
-.btn--petit { min-height: 44px; padding: 0 20px; font-size: 15px; }
-/* Bouton vidéo : blanc, le violet reste réservé à « Réserver un appel ». */
+.btn:focus-visible { outline-color: currentColor; outline-offset: -7px; }
+.btn--petit { min-height: max(44px, calc(48 * var(--u))); padding: 0 max(14px, calc(24 * var(--u))); font-size: max(15px, calc(17 * var(--u))); }
 .btn--clair { background: var(--blanc); color: var(--nuit); }
-.btn svg { width: 14px; height: 16px; fill: currentColor; }
+.btn svg:not(.icone) { width: 14px; height: 16px; fill: currentColor; }
+@media (max-width: 700px) { .btn--petit { padding: 0 calc(14 * var(--u)); } }
+/* Au survol : nuit sur fond clair, blanc sur fond sombre, pour que le bouton reste visible. */
 @media (hover: hover) and (pointer: fine) {
-  .btn:hover { background: #8540EE; }
-  .btn--clair:hover { background: #E3E3E8; }
+  .btn:hover { background: var(--blanc); color: var(--nuit); }
+  .papier .btn:hover, .btn--clair:hover { background: var(--nuit); color: var(--blanc); }
 }
 
 @media (prefers-reduced-motion: reduce) {

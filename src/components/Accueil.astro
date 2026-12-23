@@ -1,106 +1,110 @@
 ---
-// Accueil : « +2,5M de vues » sur son tracé violet, la phrase, le bouton et les 4 visages.
-// Le fond (Faisceau) est dans son propre composant, remplaçable par la VSL sans toucher au reste.
+// Accueil : 4 images de vidéos qui s'enchaînent en fond, la trame de points, « +2,5M de vues » et les boutons.
+// Placé dans le bloc .duo (pages/index.astro), qui porte la hauteur, le grain et la bande violette.
 import { Image } from 'astro:assets';
-import Faisceau from './Faisceau.astro';
-import { CALENDLY, VUES_TOTAL, CREATEURS } from '../donnees';
-import { dessinerBrin } from '../scripts/brins';
-import { TRACE } from '../scripts/trace';
+import film1 from '../assets/v2/film-1.webp';
+import film2 from '../assets/v2/film-2.webp';
+import film3 from '../assets/v2/film-3.webp';
+import film4 from '../assets/v2/film-4.webp';
+import { CALENDLY, VUES_TOTAL, VSL } from '../donnees';
+
+// Accepte un lien YouTube (watch, youtu.be, shorts, embed) ou l'identifiant seul.
+const video = VSL.match(/(?:v=|youtu\.be\/|shorts\/|embed\/|^)([\w-]{11})(?:[?&#]|$)/)?.[1];
+if (VSL && !video) throw new Error(`Lien de la VSL non reconnu dans src/donnees.ts : ${VSL}`);
+
+const films = [film1, film2, film3, film4];
 ---
 <section class="accueil" id="accueil">
-  <!-- Fond de l'accueil. Le jour où la VSL existe, on remplace <Faisceau /> par la vidéo
-       (sans le son, en boucle) et on ajoute le bouton « Voir la vidéo ». Le voile et les textes ne bougent pas. -->
-  <div class="accueil__fond" aria-hidden="true">
-    <Faisceau />
-    <div class="accueil__voile"></div>
+  <div class="film" aria-hidden="true">
+    {films.map((f, i) => (
+      <Image src={f} alt="" widths={[800, 1280, 1600].filter((l) => l <= f.width)}
+        sizes="(max-width: 700px) 250vw, 100vw" quality={80}
+        loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : 'low'} />
+    ))}
   </div>
+  <div class="ombre"></div>
+  <div class="trame"></div>
 
-  <div class="accueil__contenu cadre">
-    <h1 class="chiffre">
-      <em>{VUES_TOTAL}<svg class="chiffre__trace" viewBox="0 0 1000 1000" aria-hidden="true" focusable="false">{TRACE.brins.map((b) => <path d={dessinerBrin(b, TRACE.epine)} fill={b.couleur} />)}</svg></em> <span class="chiffre__unite">de vues</span>
-    </h1>
-    <p class="accroche">Monteur vidéo pour créateurs et marques</p>
-
-    <div class="accueil__bas">
-      <a class="btn" href={CALENDLY}>Réserver un appel</a>
-      <ul class="visages" aria-label="Créateurs">
-        {CREATEURS.map((c) => (
-          <li>
-            <a class="visage" href={`#${c.id}`}>
-              <span class="visage__img">
-                <Image class={`photo--${c.id}`} src={c.visage} alt="" width={72} height={72} densities={[1, 2, 3]} loading="eager" />
-              </span>
-              {c.nom}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </div>
+  <h1><span class="vues">{VUES_TOTAL}</span> <span class="unite">de vues</span></h1>
+  <p class="metier">Monteur vidéo pour créateurs et marques</p>
+  <div class="boutons">
+    {video && (
+      <a class="btn btn--clair" href={`https://www.youtube.com/watch?v=${video}`}
+        data-video={video} data-format="horizontal" data-titre="Présentation de Flotsam Production">
+        <svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.3 6.3a8 8 0 0 1 0 11.4"/></svg>Voir la vidéo</a>
+    )}
+    <a class="btn" href={CALENDLY}>Réserver un appel</a>
   </div>
 </section>
 
 <style>
-  .accueil { position: relative; min-height: 100svh; display: flex; isolation: isolate; }
+  .accueil { position: relative; height: var(--accueil); overflow: hidden; }
 
-  .accueil__fond { position: absolute; inset: 0; z-index: -1; overflow: hidden; background: var(--nuit); }
-  /* Voile sombre en bas : garde les textes lisibles sur l'animation comme sur la future vidéo. */
-  .accueil__voile {
-    position: absolute; inset: 0; pointer-events: none;
-    background: linear-gradient(to top, var(--nuit) 0%, rgb(26 27 34 / 0.92) 34%, rgb(26 27 34 / 0) 72%);
-  }
+  /* Les images changent net, toutes les 2,5 s. La première reste dessous :
+     si une autre n'est pas encore chargée, on voit la première, jamais un trou. */
+  .film { position: absolute; inset: 0; }
+  .film img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .film img:nth-child(n + 2) { visibility: hidden; }
+  .film img:nth-child(2) { animation: film-2 10s linear infinite; }
+  .film img:nth-child(3) { animation: film-3 10s linear infinite; }
+  .film img:nth-child(4) { animation: film-4 10s linear infinite; }
+  @keyframes film-2 { 0%, 24.9% { visibility: hidden; } 25%, 49.9% { visibility: visible; } 50%, 100% { visibility: hidden; } }
+  @keyframes film-3 { 0%, 49.9% { visibility: hidden; } 50%, 74.9% { visibility: visible; } 75%, 100% { visibility: hidden; } }
+  @keyframes film-4 { 0%, 74.9% { visibility: hidden; } 75%, 100% { visibility: visible; } }
 
-  .accueil__contenu {
-    display: grid; align-content: end;
-    padding-top: 120px; padding-bottom: clamp(32px, 6vh, 64px);
+  .ombre {
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgb(26 27 34 / 0.4) 0, rgb(26 27 34 / 0) 24%, rgb(26 27 34 / 0) 40%, rgb(26 27 34 / 0.72) 74%);
   }
-
-  /* « +2,5M » : Satoshi Black Italic blanc, sur le tracé violet (partie 4 du brandbook). */
-  .chiffre { position: relative; font-weight: 900; line-height: 0.82; letter-spacing: -0.03em; }
-  .chiffre em {
-    position: relative; display: inline-block;
-    font-style: italic; font-size: clamp(92px, 19vw, 276px);
-    padding-right: 0.06em;
-  }
-  .chiffre__trace {
-    position: absolute; z-index: -1; left: 0; top: 0; width: 1em; height: 1em;
-    max-width: none; overflow: visible; pointer-events: none;
-  }
-  .chiffre__unite {
-    display: inline-block; vertical-align: baseline;
-    font-size: clamp(24px, 2.8vw, 40px); font-weight: 700; font-style: normal; letter-spacing: -0.01em;
-    margin-left: 0.12em;
-  }
-  .accroche { margin-top: clamp(14px, 1.9vw, 30px); font-size: clamp(27px, 3.2vw, 48px); font-weight: 500; line-height: 1.12; letter-spacing: -0.02em; text-wrap: balance; }
-
-  .accueil__bas {
-    margin-top: clamp(28px, 5vh, 48px);
-    display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; flex-wrap: wrap;
+  .trame {
+    position: absolute; inset: auto 0 0 0; height: calc(520 * var(--u));
+    background: url("../assets/v2/trame-nuit.webp") 0 100% / calc(1440 * var(--u)) auto no-repeat;
   }
 
-  /* Visages : couleurs naturelles, lumière et contraste harmonisés (réglages dans styles/global.css).
-     Au survol, un anneau blanc. */
-  .visages { list-style: none; margin: 0; padding: 0; display: flex; gap: clamp(16px, 2vw, 28px); }
-  .visage { display: grid; justify-items: center; gap: 10px; text-decoration: none; font-size: 15px; font-weight: 700; }
-  .visage__img {
-    width: 72px; height: 72px; border-radius: 50%; overflow: hidden;
-    background: var(--anthracite);
-    outline: 2px solid transparent; outline-offset: 4px;
-    transition: outline-color 200ms var(--sortie);
+  .vues, .unite, .metier { position: absolute; z-index: 5; white-space: nowrap; }
+  .vues, .unite { bottom: calc(246 * var(--u)); font-weight: 900; line-height: 0.8; }
+  .vues { left: calc(38 * var(--u)); font-size: calc(262 * var(--u)); letter-spacing: -0.06em; }
+  .unite { left: calc(786 * var(--u)); font-size: calc(88 * var(--u)); letter-spacing: -0.045em; }
+  .metier {
+    left: calc(52 * var(--u)); bottom: calc(146 * var(--u));
+    font-size: calc(32 * var(--u)); line-height: 1.15; letter-spacing: -0.01em;
   }
-  .visage__img img { width: 100%; height: 100%; object-fit: cover; }
-  .visage:focus-visible { outline: none; }
-  .visage:focus-visible .visage__img { outline-color: var(--blanc); }
-  @media (hover: hover) and (pointer: fine) {
-    .visage:hover .visage__img { outline-color: var(--blanc); }
+  .boutons {
+    position: absolute; z-index: 6; right: calc(48 * var(--u)); bottom: calc(122 * var(--u));
+    display: flex; gap: calc(18 * var(--u));
+  }
+  .boutons .btn { min-height: max(48px, calc(78 * var(--u))); padding: 0 calc(40 * var(--u)); font-size: max(16px, calc(25 * var(--u))); }
+  .boutons .btn--clair { font-weight: 500; }
+
+  @media (max-width: 700px) {
+    /* L'image s'arrête à la trame : elle raccourcit avec l'écran, les visages restent au-dessus du chiffre. */
+    .film { bottom: calc(252 * var(--u) - var(--sans-video)); }
+    .film img { object-position: 48% 0; }
+    .ombre { background: linear-gradient(180deg, rgb(26 27 34 / 0.45) 0, rgb(26 27 34 / 0) 18%, rgb(26 27 34 / 0) 32%, rgb(26 27 34 / 0.75) 60%); }
+    .trame { bottom: calc(252 * var(--u) - var(--sans-video)); height: calc(320 * var(--u)); background-size: calc(887 * var(--u)) auto; }
+    .trame::after { content: ""; position: absolute; inset: 100% 0 auto 0; height: calc(260 * var(--u)); background: var(--nuit); }
+
+    .vues { left: calc(8 * var(--u)); bottom: calc(330 * var(--u) - var(--sans-video)); font-size: calc(128 * var(--u)); }
+    .unite { left: calc(18 * var(--u)); bottom: calc(276 * var(--u) - var(--sans-video)); font-size: calc(52 * var(--u)); }
+    .metier { left: calc(18 * var(--u)); bottom: calc(226 * var(--u) - var(--sans-video)); font-size: calc(19.5 * var(--u)); }
+    .boutons { left: calc(18 * var(--u)); right: calc(18 * var(--u)); bottom: calc(58 * var(--u)); flex-direction: column; gap: calc(10 * var(--u)); }
+    .boutons .btn { min-height: calc(62 * var(--u)); font-size: calc(20 * var(--u)); }
   }
 
-  @media (max-width: 760px) {
-    .accueil__contenu { padding-top: 96px; }
-    .chiffre__unite { display: block; margin: 14px 0 0; }
-    .accueil__bas { flex-direction: column-reverse; align-items: stretch; gap: 32px; }
-    .accueil__bas .btn { width: 100%; }
-    .visages { justify-content: space-between; }
-    .visage__img { width: 60px; height: 60px; }
-    .visage { font-size: 13px; }
+  /* Écran très allongé et téléphone à l'horizontale : l'image est montrée dans toute sa hauteur, calée à droite
+     et fondue à gauche. Le visage passe à droite du « M », au-dessus de « de vues ». Chiffre réduit de 10 %. */
+  @media (min-width: 701px) and (min-aspect-ratio: 9/4), (min-width: 701px) and (max-height: 500px) {
+    .film {
+      left: auto; width: calc(var(--accueil) * 16 / 9); transform: translateY(-4%);
+      -webkit-mask: linear-gradient(90deg, transparent, #000 35%); mask: linear-gradient(90deg, transparent, #000 35%);
+    }
+    .trame { bottom: calc(-110 * var(--u)); }
+    .vues { font-size: calc(236 * var(--u)); }
+    .unite { left: calc(712 * var(--u)); font-size: calc(79 * var(--u)); }
+  }
+  /* Petit téléphone à l'horizontale : dessin mobile, la trame commence sous le visage. */
+  @media (max-width: 700px) and (orientation: landscape) and (max-height: 500px) {
+    .film { bottom: auto; height: calc(300 * var(--u)); }
+    .trame { bottom: calc(110 * var(--u)); }
   }
 </style>

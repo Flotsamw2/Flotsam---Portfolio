@@ -1,29 +1,31 @@
 ---
-// En-tête : logo et nom à gauche, bouton « Réserver un appel » à droite.
+// En-tête : logo et nom à gauche, bouton « Réserver un appel » à droite, posés sur l'accueil.
 import { Image } from 'astro:assets';
-import logo from '../assets/logo-flotsam.png';
+import logo from '../assets/v2/logo.webp';
 import { CALENDLY } from '../donnees';
 ---
-<header class="entete cadre">
+<header class="entete">
   <a class="marque" href="#accueil">
-    <Image src={logo} alt="" width={48} height={48} densities={[1, 2, 3]} loading="eager" fetchpriority="high" />
+    <Image src={logo} alt="" width={80} height={80} densities={[1, 2, 3]} loading="eager" />
     <span>Flotsam Production</span>
   </a>
-  <a class="btn btn--petit entete__btn" href={CALENDLY}>Réserver un appel</a>
+  <a class="btn btn--petit" href={CALENDLY}>Réserver un appel</a>
 </header>
 
 <style>
   .entete {
-    position: absolute; inset: 0 0 auto 0; z-index: 5;
-    display: flex; align-items: center; justify-content: space-between; gap: 16px;
-    padding-block: 24px;
+    position: absolute; inset: 0 0 auto 0; z-index: 40;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: calc(22 * var(--u)) calc(48 * var(--u));
   }
-  .marque { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; font-weight: 700; font-size: 17px; }
-  .marque img { width: 48px; height: 48px; }
+  .marque {
+    display: flex; align-items: center; gap: calc(14 * var(--u));
+    text-decoration: none; font-weight: 700; font-size: max(16px, calc(18 * var(--u)));
+  }
+  .marque img { width: max(48px, calc(60 * var(--u))); height: auto; }
 
-  @media (max-width: 760px) {
-    .entete { padding-block: 16px; }
-    .marque span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-    .marque img { width: 44px; height: 44px; }
+  @media (max-width: 700px) {
+    .entete { padding: calc(12 * var(--u)) calc(16 * var(--u)); }
+    .marque { gap: calc(8 * var(--u)); line-height: 1.1; }
   }
 </style>

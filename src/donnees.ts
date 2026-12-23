@@ -17,6 +17,10 @@ export const CALENDLY = 'https://calendly.com/flotsam-prod/30min';
 
 export const VUES_TOTAL = '+2,5M';
 
+// Vidéo de présentation (VSL) : coller ici son lien YouTube, même « non répertorié ».
+// Tant que c'est vide, le bouton « Voir la vidéo » de l'accueil n'est pas écrit dans la page.
+export const VSL = '';
+
 export interface Createur {
   nom: string;
   id: string;

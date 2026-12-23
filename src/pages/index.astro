@@ -2,6 +2,7 @@
 // Page d'accueil de flotsam-production.com.
 import Base from '../layouts/Base.astro';
 import Entete from '../components/Entete.astro';
+import Duo from '../components/Duo.astro';
 import Accueil from '../components/Accueil.astro';
 import Createurs from '../components/Createurs.astro';
 import Creations from '../components/Creations.astro';
@@ -15,7 +16,9 @@ import Lecteur from '../components/Lecteur.astro';
 >
   <Entete />
   <main>
-    <Accueil />
+    <Duo>
+      <Accueil />
+    </Duo>
     <Createurs />
     <Creations />
     <Contact />
