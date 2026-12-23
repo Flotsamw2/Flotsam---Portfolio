@@ -1,0 +1,66 @@
+---
+// Les 4 créateurs dans un seul écran, un à la fois. Le dessin de chacun est dans Createur.astro.
+// C'est un vrai défilement horizontal du navigateur : le glissement au doigt et les liens (#popcorn, etc.)
+// marchent sans JavaScript. scripts/carrousel.js ajoute les flèches sans retour en arrière, les points et le défilement automatique.
+import Createur from './Createur.astro';
+import { CREATEURS } from '../donnees';
+---
+<section class="createurs" aria-label="Créateurs" aria-roledescription="carrousel" data-carrousel>
+  <div class="scene" data-scene>
+    {CREATEURS.map((c) => <Createur id={c.id} />)}
+  </div>
+  <nav class="points" aria-label="Créateur affiché">
+    {CREATEURS.map((c, i) => <a href={`#${c.id}`} aria-label={c.nom} aria-current={i === 0 ? 'true' : undefined} data-point></a>)}
+  </nav>
+  <p class="visuellement-cache" aria-live="polite" data-annonce></p>
+</section>
+
+<style>
+  .createurs {
+    --points: 44px;
+    /* Place disponible pour un créateur : l'écran, moins les points. Sous 560 px de haut, les textes deviendraient illisibles. */
+    --place: calc(max(100svh, 560px) - var(--points));
+    /* Écran bas : le dessin (1440 x 900) se resserre d'abord en hauteur, jusqu'à 100 (--plus), puis il rétrécit (--u).
+       La largeur gagnée (--rab) est répartie par chaque écran dans Createur.astro. */
+    --u: min(var(--plein), var(--place) / 800);
+    --plus: min(0px, var(--place) - 900 * var(--u));
+    --haut: calc(900 * var(--u) + var(--plus));
+    --rab: calc(1440 * var(--plein) - 1440 * var(--u));
+    --biais: calc(70 * var(--u));
+    position: relative; margin-top: calc(-1 * var(--biais));
+  }
+  /* L'écran commence en biais, par-dessus le bas de l'accueil. */
+  .scene {
+    position: relative; display: flex; overflow: auto hidden; height: var(--haut);
+    scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none;
+    clip-path: polygon(0 var(--biais), 100% 0, 100% 100%, 0 100%);
+  }
+  .scene::-webkit-scrollbar { display: none; }
+
+  .points { display: flex; align-items: center; justify-content: center; height: var(--points); background: var(--nuit); }
+  .points a { display: grid; place-items: center; width: 32px; height: 44px; }
+  .points a::before {
+    content: ""; width: 12px; height: 12px; border: 2px solid var(--blanc); border-radius: 50%;
+    transition: background-color 200ms var(--sortie);
+  }
+  .points a[aria-current]::before { background: var(--blanc); }
+  .points a:focus-visible { outline-offset: -6px; }
+  @media (hover: hover) and (pointer: fine) { .points a:hover::before { background: var(--gris); } .points a[aria-current]:hover::before { background: var(--blanc); } }
+
+  /* Sans JavaScript, les points ne peuvent pas suivre : les visages et les flèches suffisent. */
+  @media (scripting: none) { .points a { visibility: hidden; } }
+
+  /* Tablette et téléphone à l'horizontale : textes et boutons gardés à une taille lisible, il faut 188 px de plus et 200 unités de moins. */
+  @media (min-width: 701px) and (max-width: 1100px) {
+    .createurs { --u: min(var(--plein), (var(--place) - 188px) / 700); --plus: calc(188px - 200 * var(--u)); }
+  }
+  /* Mobile : les textes prennent leur place en bas, la photo et le nom prennent le reste. */
+  @media (max-width: 700px) {
+    .createurs { --points: 40px; --u: var(--plein); --rab: 0px; --biais: calc(24 * var(--u)); --haut: min(910 * var(--u), var(--place)); }
+  }
+</style>
+
+<script>
+  import { lancerCarrousel } from '../scripts/carrousel.js';
+  lancerCarrousel();
+</script>

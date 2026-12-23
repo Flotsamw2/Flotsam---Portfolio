@@ -1,6 +1,6 @@
 ---
-// Accueil et Popcorn partagent un seul fond, un seul grain et une seule bande violette.
-// La bande part de l'accueil et descend dans Popcorn : elle est dessinée une fois, ici.
+// Fond de l'accueil et départ de la bande violette, qui sort du bouton « Réserver un appel ».
+// La suite de la bande est dans l'écran Popcorn (Createur.astro). Sa position est dans global.css (.bande).
 import { VSL } from '../donnees';
 ---
 <div class:list={['duo', 'grain', { 'duo--sans-video': !VSL }]}>
@@ -13,35 +13,26 @@ import { VSL } from '../donnees';
     /* Hauteur de l'accueil : celle du dessin, sans dépasser l'écran, pour que les boutons restent visibles. */
     --accueil: max(calc(600 * var(--u)), min(calc(940 * var(--u)), 100svh));
     --sans-video: 0px;
-    --debut: 0px;   /* recul du haut de la bande */
     position: relative; overflow: hidden; isolation: isolate; background: var(--nuit); color: var(--blanc);
   }
   .bande {
-    position: absolute; z-index: 1; pointer-events: none;
-    left: 0; top: calc(var(--accueil) - 430 * var(--u)); width: calc(1440 * var(--u)); height: calc(1260 * var(--u));
+    --creux: 0px; --long: var(--bande-depart); bottom: 0;
     background:
-      url("../assets/v2/bande-violette.webp") 0 var(--debut) / calc(1440 * var(--u)) auto no-repeat,
-      linear-gradient(var(--violet), var(--violet)) 0 calc(var(--debut) + 410 * var(--u)) / 100% 100% no-repeat;
-    clip-path: polygon(calc(688 * var(--u)) 0, calc(1128 * var(--u)) 0, calc(928.5 * var(--u)) 100%, calc(488.5 * var(--u)) 100%);
+      url("../assets/v2/bande-violette-mobile.webp") 0 0 / calc(1440 * var(--u)) auto no-repeat,
+      linear-gradient(var(--violet), var(--violet)) 0 calc(145 * var(--u)) / 100% 100% no-repeat;
   }
   /* Tablette en hauteur : non dessinée. Même mise en page qu'ordinateur, avec plus d'image. */
   @media (min-width: 701px) and (max-aspect-ratio: 1/1) {
     .duo { --accueil: min(100svh, max(calc(940 * var(--u)), 68svh)); }
-  }
-  /* Écran large (Full HD et plus allongé) et téléphone à l'horizontale : la bande commence plus bas, sous le visage (voir Accueil.astro). */
-  @media (min-width: 701px) and (min-aspect-ratio: 7/4), (min-width: 701px) and (max-height: 500px) {
-    .duo { --debut: calc(90 * var(--u)); }
   }
   @media (max-width: 700px) {
     .duo { --accueil: max(calc(520 * var(--u)), min(calc(812 * var(--u) - var(--sans-video)), 100svh)); }
     /* Sans le bouton « Voir la vidéo », tout descend de sa hauteur au lieu de laisser un trou. */
     .duo--sans-video { --sans-video: calc(72 * var(--u)); }
     .bande {
-      top: calc(var(--accueil) - 62 * var(--u)); width: calc(390 * var(--u)); height: calc(450 * var(--u));
       background:
-        url("../assets/v2/bande-violette-mobile.webp") calc(-55.7 * var(--u)) 0 / calc(556 * var(--u)) auto no-repeat,
+        url("../assets/v2/bande-violette-mobile.webp") 0 0 / calc(556 * var(--u)) auto no-repeat,
         linear-gradient(var(--violet), var(--violet)) 0 calc(54 * var(--u)) / 100% 100% no-repeat;
-      clip-path: polygon(calc(66 * var(--u)) 0, calc(246 * var(--u)) 0, calc(174.7 * var(--u)) 100%, calc(-5.3 * var(--u)) 100%);
     }
   }
 </style>

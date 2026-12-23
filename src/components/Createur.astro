@@ -1,6 +1,6 @@
 ---
 // Un écran créateur : nom géant, photo, chiffre, phrase, vidéo, et les 4 visages pour passer de l'un à l'autre.
-// Popcorn se place dans <Duo>, après l'accueil, dont il partage le fond et la bande violette (pages/index.astro).
+// Les 4 sont côte à côte dans Carrousel.astro, qui donne la hauteur (--haut), l'unité (--u) et la largeur en trop (--rab).
 import { Image } from 'astro:assets';
 import trameBlanche from '../assets/v2/createurs/trame-blanche.webp';
 import trameNuit from '../assets/v2/createurs/trame-nuit.webp';
@@ -33,7 +33,7 @@ const [mot1, mot2] = c.nom.split(' ');
   </div>
   <Image class="photo" src={c.photo} alt={c.alt} widths={[480, 720, c.photo.width].filter((l, i, t) => l <= c.photo.width && t.indexOf(l) === i)}
     sizes={c.tailles} quality={85} loading="lazy" />
-  {id === 'popcorn' && <div class="sol"></div>}
+  {id === 'popcorn' && <><div class="bande"></div><div class="sol"></div></>}
 
   <h2 class="nom" id={`nom-${id}`}>{mot2 ? <><span class="mot1">{mot1}</span> <span class="mot2">{mot2}</span></> : c.nom}</h2>
 
@@ -45,8 +45,8 @@ const [mot1, mot2] = c.nom.split(' ');
       <a class:list={['btn', { 'btn--clair': habit.clair }]} href={`https://www.youtube.com/shorts/${c.video}`}
         data-video={c.video} data-titre={`${c.nom}, montage Flotsam Production`}>
         <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg>Voir la vidéo<span class="visuellement-cache"> de {c.nom}</span></a>
-      <nav class="choix" aria-label="Choisir un créateur">
-        <a class="fleche" href={`#${precedent.id}`} aria-label={`Créateur précédent : ${precedent.nom}`}>
+      <nav class="choix" aria-label="Choisir un créateur" data-choix>
+        <a class="fleche" href={`#${precedent.id}`} data-pas="-1" aria-label={`Créateur précédent : ${precedent.nom}`}>
           <svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
         <ul>
           {CREATEURS.map((v) => (
@@ -54,7 +54,7 @@ const [mot1, mot2] = c.nom.split(' ');
               <Image src={v.visage} alt={v.nom} width={80} height={80} densities={[1, 2, 3]} loading="lazy" /></a></li>
           ))}
         </ul>
-        <a class="fleche" href={`#${suivant.id}`} aria-label={`Créateur suivant : ${suivant.nom}`}>
+        <a class="fleche" href={`#${suivant.id}`} data-pas="1" aria-label={`Créateur suivant : ${suivant.nom}`}>
           <svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
       </nav>
     </div>
@@ -62,12 +62,8 @@ const [mot1, mot2] = c.nom.split(' ');
 </article>
 
 <style>
-  /* Chaque écran commence en biais, par-dessus le bas du précédent. */
-  .createur {
-    --biais: calc(70 * var(--u));
-    position: relative; overflow: hidden; height: calc(900 * var(--u)); margin-top: calc(-1 * var(--biais));
-    clip-path: polygon(0 var(--biais), 100% 0, 100% 100%, 0 100%);
-  }
+  /* Le biais du haut est découpé une seule fois, sur tout le carrousel (Carrousel.astro). */
+  .createur { position: relative; flex: 0 0 100%; overflow: hidden; height: 100%; scroll-snap-align: start; scroll-snap-stop: always; }
   .aplat, .photo, .nom, .mot1, .mot2, .infos, .sol { position: absolute; }
   .aplat { inset: 0; }
   .trame { position: absolute; left: 0; top: 0; width: 100%; max-width: none; height: auto; }
@@ -97,102 +93,125 @@ const [mot1, mot2] = c.nom.split(' ');
   .fleche { display: flex; align-items: center; justify-content: center; width: max(44px, calc(40 * var(--u))); height: max(44px, calc(56 * var(--u))); }
   @media (hover: hover) and (pointer: fine) { .choix li a:hover { transform: translateY(-6px); } }
 
-  /* Popcorn : la bande violette de <Duo> passe entre la trame et la photo. */
-  .createur--popcorn { clip-path: none; }
+  /* Popcorn : la bande violette de l'accueil continue entre la trame et la photo. */
+  .createur--popcorn { background: var(--nuit); }
+  .bande { --creux: calc(var(--bande-depart) - var(--biais)); --long: var(--haut); top: 0; }
   .createur--popcorn .aplat {
     opacity: 0.16; transform: scaleX(-1);
     -webkit-mask: linear-gradient(180deg, transparent 6%, #000 46%); mask: linear-gradient(180deg, transparent 6%, #000 46%);
   }
-  .createur--popcorn .photo { top: calc(26 * var(--u)); right: calc(-4 * var(--u)); width: calc(744 * var(--u)); }
+  .createur--popcorn .photo { top: calc(26 * var(--u) + 0.2 * var(--plus)); right: calc(-4 * var(--u)); width: calc(744 * var(--u) + 0.8 * var(--plus)); }
   .sol { inset: auto 0 0 0; z-index: 3; height: calc(260 * var(--u)); background: var(--nuit); clip-path: polygon(0 calc(70 * var(--u)), 100% 0, 100% 100%, 0 100%); }
   .createur--popcorn .nom {
-    left: calc(34 * var(--u)); bottom: calc(58 * var(--u)); z-index: 6; font-size: calc(350 * var(--u));
+    left: calc(34 * var(--u) + 0.4 * var(--rab)); bottom: calc(58 * var(--u) + 0.1 * var(--plus)); z-index: 6; font-size: calc(350 * var(--u) + 0.02 * var(--rab));
     -webkit-text-stroke: calc(22 * var(--u)) var(--nuit); paint-order: stroke fill;
   }
-  .createur--popcorn .infos { left: calc(56 * var(--u)); top: calc(132 * var(--u)); width: calc(480 * var(--u)); }
+  .createur--popcorn .infos { left: calc(56 * var(--u) + 0.05 * var(--rab)); top: calc(132 * var(--u) + 0.55 * var(--plus)); width: calc(480 * var(--u)); }
 
   /* Nassim Sahili : le prénom derrière lui, le nom devant. */
-  .createur--nassim-sahili .aplat { inset: 0 calc(-60 * var(--u)) 0 auto; width: calc(560 * var(--u)); background: var(--violet); transform: skewX(-9deg); }
-  .createur--nassim-sahili .photo { left: calc(806 * var(--u)); top: calc(60 * var(--u)); width: calc(500 * var(--u)); }
-  .createur--nassim-sahili .mot1 { left: calc(34 * var(--u)); top: calc(150 * var(--u)); z-index: 1; font-size: calc(266 * var(--u)); }
+  .createur--nassim-sahili .aplat { inset: 0 calc(-90 * var(--u)) 0 auto; width: calc(590 * var(--u) + 0.4 * var(--rab)); background: var(--violet); transform: skewX(-9deg); }
+  .createur--nassim-sahili .photo { left: calc(806 * var(--u) + 0.6 * var(--rab)); top: calc(60 * var(--u)); width: calc(500 * var(--u)); }
+  .createur--nassim-sahili .mot1 { left: calc(34 * var(--u) + 0.05 * var(--rab)); top: calc(150 * var(--u) + 0.3 * var(--plus)); z-index: 1; font-size: calc(266 * var(--u) + 0.17 * var(--rab)); }
   .createur--nassim-sahili .mot2 {
-    right: calc(40 * var(--u)); bottom: calc(64 * var(--u)); z-index: 6; font-size: calc(270 * var(--u)); color: var(--blanc);
+    right: calc(40 * var(--u) + 0.3 * var(--rab)); bottom: calc(64 * var(--u)); z-index: 6; font-size: calc(270 * var(--u)); color: var(--blanc);
     -webkit-text-stroke: calc(18 * var(--u)) var(--violet); paint-order: stroke fill;
   }
-  .createur--nassim-sahili .infos { left: calc(56 * var(--u)); bottom: calc(66 * var(--u)); width: calc(420 * var(--u)); }
+  .createur--nassim-sahili .infos { left: calc(56 * var(--u) + 0.05 * var(--rab)); bottom: calc(66 * var(--u)); width: calc(420 * var(--u)); }
 
   /* Anyone : la photo passe devant le nom. */
   .createur--anyone { background: var(--violet); }
-  .createur--anyone .photo { left: calc(-40 * var(--u)); bottom: 0; width: calc(852 * var(--u)); }
-  .createur--anyone .nom { right: calc(40 * var(--u)); top: calc(118 * var(--u)); font-size: calc(284 * var(--u)); }
-  .createur--anyone .infos { left: calc(820 * var(--u)); top: calc(470 * var(--u)); width: calc(560 * var(--u)); }
+  .createur--anyone .photo { left: calc(-40 * var(--u)); bottom: 0; width: calc(852 * var(--u) + 0.8 * min(0px, var(--plus))); }
+  .createur--anyone .nom { right: calc(40 * var(--u) + 0.28 * var(--rab)); top: calc(118 * var(--u) + 0.6 * var(--plus)); font-size: calc(284 * var(--u) + 0.14 * min(var(--rab), 260 * var(--u))); }
+  .createur--anyone .infos { left: calc(820 * var(--u) + 0.5 * var(--rab)); top: calc(470 * var(--u) + 0.55 * var(--plus)); width: calc(560 * var(--u)); }
 
   /* Luz World : l'enseigne telle quelle, bords nets. */
   .createur--luz-world { background: var(--nuit); }
   .createur--luz-world .aplat { left: calc(760 * var(--u)); }
   .createur--luz-world .trame { height: 100%; object-fit: cover; object-position: 0 0; }
-  .createur--luz-world .photo { left: 0; top: 0; width: calc(900 * var(--u)); height: calc(900 * var(--u)); }
+  .createur--luz-world .photo { left: 0; top: 0; width: calc(900 * var(--u)); height: 100%; object-fit: cover; object-position: 0 45%; }
   .createur--luz-world .nom {
-    position: absolute; left: calc(930 * var(--u)); top: calc(128 * var(--u)); z-index: 3; width: min-content;
-    font-size: calc(176 * var(--u)); line-height: 0.84; white-space: normal;
+    position: absolute; left: calc(930 * var(--u) + 0.3 * var(--rab)); top: calc(128 * var(--u) + 0.6 * var(--plus)); z-index: 3; width: min-content;
+    font-size: calc(176 * var(--u) + 0.03 * var(--rab)); line-height: 0.84; white-space: normal;
   }
   .createur--luz-world :is(.mot1, .mot2) { position: static; line-height: inherit; }
-  .createur--luz-world .infos { left: calc(944 * var(--u)); top: calc(476 * var(--u)); width: calc(460 * var(--u)); }
+  .createur--luz-world .infos { left: calc(944 * var(--u) + 0.3 * var(--rab)); top: calc(476 * var(--u) + 0.6 * var(--plus)); width: calc(460 * var(--u)); }
   .createur--luz-world .chiffre { font-size: calc(112 * var(--u)); }
   .createur--luz-world .actions { width: calc(460 * var(--u)); }
 
+  /* La trame couvre toujours toute la hauteur, même quand l'écran est resserré. */
+  @media (min-width: 701px) { .trame { height: 100%; object-fit: cover; object-position: 0 100%; } }
+
+  /* Fenêtre d'ordinateur très basse : les boutons gardent leur taille minimale, le chiffre et les marges cèdent la place. */
+  @media (min-width: 1101px) and (max-height: 660px) {
+    .createur .chiffre { margin-block: calc(6 * var(--u)) calc(12 * var(--u)); font-size: calc(112 * var(--u)); }
+    .phrase { margin-bottom: calc(16 * var(--u)); }
+    .actions .btn, .choix img, .fleche { min-height: 44px; height: 44px; }
+  }
+
   /* Tablette et téléphone à l'horizontale, non dessinés : même mise en page qu'ordinateur. Les textes et les boutons
-     gardent une taille lisible, les visages passent sous le bouton, et l'écran gagne la hauteur (--plus) que ça demande. */
+     gardent une taille lisible, les visages passent sous le bouton. L'écran gagne la hauteur (--plus) que ça demande. */
   @media (min-width: 701px) and (max-width: 1100px) {
-    .createur { --plus: calc(188px - 200 * var(--u)); height: calc(900 * var(--u) + var(--plus)); }
     .createur .actions { width: 100%; }
-    .createur--popcorn .photo { top: calc(26 * var(--u) + var(--plus)); }
+    .createur--popcorn .photo { top: calc(26 * var(--u) + var(--plus)); width: calc(744 * var(--u)); }
+    .createur--popcorn .infos { top: calc(132 * var(--u)); }
     .createur--nassim-sahili .photo { top: calc(60 * var(--u) + var(--plus)); }
-    .createur--nassim-sahili .aplat { right: calc(-60 * var(--u) - 0.2 * var(--plus)); width: calc(560 * var(--u) + 0.2 * var(--plus)); }
-    .createur--anyone .trame { height: 100%; object-fit: cover; object-position: 0 100%; }
-    .createur--luz-world { --plus: 0px; }
+    .createur--nassim-sahili .mot1 { top: calc(150 * var(--u)); }
+    .createur--nassim-sahili .aplat { right: calc(-90 * var(--u) - 0.2 * var(--plus)); width: calc(590 * var(--u) + 0.2 * var(--plus) + 0.4 * var(--rab)); }
+    .createur--anyone .nom { top: calc(118 * var(--u)); }
+    .createur--anyone .infos { top: calc(470 * var(--u)); }
+    .createur--luz-world .photo { height: calc(900 * var(--u)); }
     .createur--luz-world .nom { top: calc(223 * var(--u) - 68px); }
-    .createur--luz-world .infos { left: calc(920 * var(--u)); top: calc(613 * var(--u) - 98px); width: calc(510 * var(--u)); }
+    .createur--luz-world .infos { left: calc(906 * var(--u) + 0.3 * var(--rab)); top: calc(613 * var(--u) - 98px); width: calc(530 * var(--u)); }
     .createur--luz-world .fleche { width: 32px; }
     .createur--luz-world :is(.choix, .choix ul) { gap: 2px; }
   }
 
+  /* Mobile : les textes sont calés en bas (hauteur --textes, unité --t). Au-dessus, la photo et le nom prennent la place
+     qui reste (--zone) : --z est l'unité de la photo, réduite quand le téléphone est court. */
   @media (max-width: 700px) {
-    .createur { --biais: calc(24 * var(--u)); height: auto; min-height: calc(760 * var(--u)); }
-    .createur .infos { position: relative; inset: auto; width: auto; padding: 0 calc(18 * var(--u)) calc(30 * var(--u)); }
-    .createur .chiffre { font-size: calc(76 * var(--u)); }
-    .phrase { font-size: calc(20 * var(--u)); }
-    .createur .actions { width: auto; }
-    .actions .btn { width: 100%; }
-    .choix { width: 100%; justify-content: space-between; padding-bottom: calc(20 * var(--u)); }
+    .createur {
+      --t: clamp(0.72 * var(--u), var(--haut) / 926, var(--u));
+      --personne: calc(max(18px, 24 * var(--t)) * 1.2);
+      --textes: calc(var(--personne) + max(16px, 20 * var(--t)) * 2.5 + max(48px, 56 * var(--t)) + max(44px, 56 * var(--t)) + 166.4 * var(--t));
+      --zone: calc(var(--haut) - var(--textes));
+      --z: min(var(--u), var(--zone) / var(--dessin));
+    }
+    .createur .infos { inset: auto 0 0 0; width: auto; height: var(--textes); display: flex; flex-direction: column; justify-content: flex-end; padding: 0 calc(18 * var(--u)) calc(22 * var(--t)); }
+    .createur .personne { font-size: max(18px, calc(24 * var(--t))); }
+    .createur .chiffre { margin: calc(14 * var(--t)) 0 calc(20 * var(--t)); font-size: calc(76 * var(--t)); }
+    .createur:is(.createur--nassim-sahili, .createur--luz-world) { --personne: 0px; }
+    .phrase { max-width: 19em; margin-bottom: calc(24 * var(--t)); font-size: max(16px, calc(20 * var(--t))); }
+    .createur .actions { width: auto; gap: calc(14 * var(--t)); }
+    .actions .btn { width: 100%; min-height: max(48px, calc(56 * var(--t))); }
+    .choix { width: 100%; justify-content: space-between; }
+    .choix img, .fleche { width: max(44px, calc(56 * var(--t))); height: max(44px, calc(56 * var(--t))); }
 
-    .createur--popcorn { padding-top: calc(470 * var(--u)); }
-    .createur--popcorn .photo { top: calc(34 * var(--u)); right: 0; width: calc(364 * var(--u)); }
-    .sol { top: calc(420 * var(--u)); height: auto; }
-    .createur--popcorn .nom { left: calc(8 * var(--u)); bottom: auto; top: calc(356 * var(--u)); font-size: calc(97 * var(--u)); -webkit-text-stroke-width: calc(10 * var(--u)); }
-    .createur--popcorn .infos { padding-top: calc(6 * var(--u)); }
+    .createur--popcorn { --dessin: 470; }
+    .createur--popcorn .photo { top: calc(var(--zone) - 436 * var(--z)); right: 0; width: calc(364 * var(--z)); }
+    .sol { display: none; }
+    .createur--popcorn .nom { left: calc(8 * var(--u)); bottom: auto; top: calc(var(--zone) - 114 * var(--u)); font-size: calc(97 * var(--u)); -webkit-text-stroke-width: calc(10 * var(--u)); }
     /* Fond uni sous les textes, par-dessus le bas des photos. */
-    .createur--popcorn::before, .createur--anyone::before { content: ""; position: absolute; inset: calc(404 * var(--u)) 0 0 0; z-index: 4; background: var(--nuit); }
+    .createur--popcorn::before, .createur--anyone::before { content: ""; position: absolute; inset: calc(var(--zone) - 66 * var(--u)) 0 0 0; z-index: 4; background: var(--nuit); }
 
-    .createur--nassim-sahili { padding-top: calc(548 * var(--u)); }
-    .createur--nassim-sahili .aplat { right: calc(-70 * var(--u)); bottom: auto; width: calc(250 * var(--u)); height: calc(548 * var(--u)); }
-    .createur--nassim-sahili .photo { left: calc(96 * var(--u)); top: calc(118 * var(--u)); width: calc(250 * var(--u)); }
-    .createur--nassim-sahili .mot1 { left: calc(10 * var(--u)); top: calc(54 * var(--u)); font-size: calc(104 * var(--u)); }
+    .createur--nassim-sahili { --dessin: 548; }
+    .createur--nassim-sahili .aplat { right: calc(-70 * var(--u)); bottom: auto; width: calc(250 * var(--u)); height: var(--zone); }
+    .createur--nassim-sahili .photo { left: calc(96 * var(--u) + 125 * (var(--u) - var(--z))); top: calc(118 * var(--z)); width: calc(250 * var(--z)); }
+    .createur--nassim-sahili .mot1 { left: calc(10 * var(--u)); top: calc(54 * var(--z)); font-size: calc(104 * var(--u)); }
     .createur--nassim-sahili .mot2 {
-      right: calc(8 * var(--u)); bottom: auto; top: calc(432 * var(--u)); font-size: calc(116 * var(--u)); color: var(--nuit);
+      right: calc(8 * var(--u)); bottom: auto; top: calc(var(--zone) - 116 * var(--u)); font-size: calc(116 * var(--u)); color: var(--nuit);
       -webkit-text-stroke: calc(10 * var(--u)) var(--blanc);
     }
-    .createur--nassim-sahili .infos { padding-top: calc(14 * var(--u)); background: var(--blanc) url("../assets/v2/papier.jpg") 0 0 / 900px; }
+    .createur--nassim-sahili .infos { background: var(--blanc) url("../assets/v2/papier.jpg") 0 0 / 900px; }
 
-    .createur--anyone { padding-top: calc(500 * var(--u)); }
+    .createur--anyone { --dessin: 500; }
     .createur--anyone .trame { width: calc(900 * var(--u)); }
-    .createur--anyone .photo { left: calc(-20 * var(--u)); bottom: auto; top: calc(128 * var(--u)); width: calc(400 * var(--u)); }
-    .createur--anyone .nom { right: auto; left: calc(12 * var(--u)); top: calc(62 * var(--u)); font-size: calc(104 * var(--u)); }
-    .createur--anyone::before { top: calc(470 * var(--u)); background: var(--violet); }
+    .createur--anyone .photo { left: calc(-20 * var(--z)); bottom: auto; top: calc(128 * var(--z)); width: calc(400 * var(--z)); }
+    .createur--anyone .nom { right: auto; left: calc(12 * var(--u)); top: calc(62 * var(--z)); font-size: calc(104 * var(--u)); }
+    .createur--anyone::before { inset: calc(var(--zone) - 30 * var(--t)) 0 0 0; background: var(--violet); }
 
-    .createur--luz-world { padding-top: calc(492 * var(--u)); }
-    .createur--luz-world .photo { width: calc(390 * var(--u)); height: calc(390 * var(--u)); }
-    .createur--luz-world .aplat { left: 0; top: calc(360 * var(--u)); }
-    .createur--luz-world .nom { left: calc(14 * var(--u)); top: calc(404 * var(--u)); width: auto; font-size: calc(78 * var(--u)); white-space: nowrap; }
+    .createur--luz-world { --dessin: 492; }
+    .createur--luz-world .photo { width: calc(390 * var(--u)); height: min(390 * var(--u), var(--zone) - 84 * var(--u)); }
+    .createur--luz-world .aplat { left: 0; top: calc(min(390 * var(--u), var(--zone) - 84 * var(--u)) - 30 * var(--u)); }
+    .createur--luz-world .nom { left: calc(14 * var(--u)); top: calc(min(390 * var(--u), var(--zone) - 84 * var(--u)) + 14 * var(--u)); width: auto; font-size: calc(78 * var(--u)); white-space: nowrap; }
   }
 </style>
