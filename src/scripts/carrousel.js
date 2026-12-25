@@ -1,6 +1,6 @@
 /* Carrousel des créateurs. Le glissement au doigt est celui du navigateur : ici, on suit seulement où il en est.
    Flèches, visages et points : le créateur suivant pousse celui d'avant, toujours d'un seul écran, même de Luz World à Popcorn.
-   Défilement automatique : toutes les 6 s, arrêté pour de bon au premier geste du visiteur. */
+   Défilement automatique : toutes les 6 s, arrêté pour de bon dès que le visiteur se sert du carrousel. */
 const PAUSE_MS = 6000, GLISSE_MS = 500;
 
 export function lancerCarrousel() {
@@ -9,6 +9,8 @@ export function lancerCarrousel() {
   const scene = section.querySelector('[data-scene]');
   const createurs = [...scene.children];
   const points = [...section.querySelectorAll('[data-point]')];
+  const fleches = [...section.querySelectorAll('[data-pas]')];
+  const nom = (i) => points[i].getAttribute('aria-label');
   const annonce = section.querySelector('[data-annonce]');
   const reduit = matchMedia('(prefers-reduced-motion: reduce)');
   const n = createurs.length;
@@ -19,6 +21,8 @@ export function lancerCarrousel() {
     actif = i;
     createurs.forEach((c, j) => { c.inert = j !== i; });
     points.forEach((p, j) => (j === i ? p.setAttribute('aria-current', 'true') : p.removeAttribute('aria-current')));
+    // Les flèches ne bougent pas : seul leur nom, pour les lecteurs d'écran, suit le créateur affiché.
+    fleches.forEach((f) => f.setAttribute('aria-label', `Créateur ${f.dataset.sens} : ${nom((i + Number(f.dataset.pas) + n) % n)}`));
   }
   const lire = () => marquer(Math.max(0, Math.min(n - 1, Math.round(scene.scrollLeft / scene.clientWidth))));
 
@@ -47,13 +51,14 @@ export function lancerCarrousel() {
     mouvements[1].onfinish = finir;
   }
 
-  // Une demande du visiteur : adresse à jour, annonce pour les lecteurs d'écran, clavier gardé sur le même bouton.
+  // Une demande du visiteur : adresse à jour, annonce pour les lecteurs d'écran, clavier gardé sur le même visage.
   function choisir(i, sens) {
+    arreter();
     const nav = document.activeElement?.closest?.('[data-choix]');
     const rang = nav ? [...nav.querySelectorAll('a')].indexOf(document.activeElement) : -1;
     aller(i, sens);
     history.replaceState(null, '', `#${createurs[i].id}`);
-    annonce.textContent = points[i].getAttribute('aria-label');
+    annonce.textContent = nom(i);
     if (rang >= 0) createurs[i].querySelectorAll('[data-choix] a')[rang].focus({ preventScroll: true });
   }
 
@@ -63,8 +68,12 @@ export function lancerCarrousel() {
     const i = createurs.findIndex((c) => `#${c.id}` === lien.hash);
     if (i < 0) return;
     e.preventDefault();
-    choisir(i, Number(lien.dataset.pas) || undefined);
+    choisir(i);
   });
+  fleches.forEach((f) => f.addEventListener('click', () => {
+    const pas = Number(f.dataset.pas);
+    choisir((actif + pas + n) % n, pas);
+  }));
   document.addEventListener('keydown', (e) => {
     const pas = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
     if (!pas || !visible || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || document.querySelector('dialog[open]')) return;
@@ -74,32 +83,41 @@ export function lancerCarrousel() {
   });
 
   /* ----- Défilement automatique ----- */
-  let visible = false, arrete = false, minuteur = 0;
-  function relancer() {
+  let visible = false, arrete = false, minuteur = 0, doigt = null;
+  const survol = matchMedia('(hover: hover) and (pointer: fine)');
+  // Pas de changement sous le curseur au moment de cliquer, ni sous un doigt posé : on attend, sans arrêter.
+  const occupe = () => doigt || document.querySelector('dialog[open]') || (survol.matches && section.querySelector('a:hover, button:hover'));
+  function relancer(delai = PAUSE_MS) {
     clearTimeout(minuteur);
     if (arrete || reduit.matches || !visible || document.hidden) return;
     minuteur = setTimeout(() => {
-      if (!document.querySelector('dialog[open]')) aller((actif + 1) % n, 1);
+      if (occupe()) return relancer(1000);
+      aller((actif + 1) % n, 1);
       relancer();
-    }, PAUSE_MS);
+    }, delai);
   }
   function arreter() { arrete = true; clearTimeout(minuteur); }
 
-  // Survol : seulement si la souris bouge vraiment. Quand la page défile sous une souris immobile, le visiteur n'a rien demandé.
-  let souris = null;
-  document.addEventListener('pointermove', (e) => {
-    if (arrete || e.pointerType === 'touch') return;
-    const bouge = souris && (souris[0] !== e.screenX || souris[1] !== e.screenY);
-    souris = [e.screenX, e.screenY];
-    if (bouge && section.contains(e.target)) arreter();
-  }, { passive: true });
-  for (const geste of ['pointerdown', 'click', 'focusin']) section.addEventListener(geste, arreter, { passive: true });
+  // Arrêt définitif seulement quand le visiteur se sert du carrousel : bouton, visage, point, flèche du clavier (choisir),
+  // tabulation, glissement de côté. Bouger la souris, cliquer dans le vide ou faire défiler la page n'arrête rien.
+  section.addEventListener('click', (e) => { if (e.target.closest('a, button')) arreter(); });
+  section.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) arreter(); });
   section.addEventListener('wheel', (e) => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) arreter(); }, { passive: true });
-  document.addEventListener('keydown', arreter);
+  section.addEventListener('touchstart', (e) => { doigt = [e.touches[0].clientX, e.touches[0].clientY]; }, { passive: true });
+  section.addEventListener('touchmove', (e) => {
+    if (!doigt) return;
+    const x = Math.abs(e.touches[0].clientX - doigt[0]), y = Math.abs(e.touches[0].clientY - doigt[1]);
+    if (x > 10 && x > y) arreter();
+  }, { passive: true });
+  for (const fin of ['touchend', 'touchcancel']) section.addEventListener(fin, () => { doigt = null; }, { passive: true });
 
-  new IntersectionObserver(([e]) => { visible = e.intersectionRatio >= 0.6; relancer(); }, { threshold: [0, 0.6] }).observe(section);
-  document.addEventListener('visibilitychange', relancer);
-  reduit.addEventListener('change', relancer);
+  // À l'écran : au moins 60 % de la section, ou de la fenêtre si elle est plus petite que la section.
+  new IntersectionObserver(([e]) => {
+    const vu = e.intersectionRect.height >= 0.6 * Math.min(e.boundingClientRect.height, innerHeight);
+    if (vu !== visible) { visible = vu; relancer(); }
+  }, { threshold: [0, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8] }).observe(section);
+  document.addEventListener('visibilitychange', () => relancer());
+  reduit.addEventListener('change', () => relancer());
 
   // Images des créateurs cachés : chargées à l'approche de la section, pour ne jamais glisser vers un écran vide.
   const approche = new IntersectionObserver(([e]) => {
