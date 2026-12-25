@@ -1,29 +1,44 @@
 ---
-// Contact : questions fréquentes, calendrier Calendly et adresse email.
+// Contact : présentation de Flotsam, questions fréquentes, calendrier Calendly et adresse email.
 // Rien n'est demandé à Calendly avant le clic : ses cookies ne sont donc déposés qu'à ce moment (décision de Paul, 22/12/2026).
 // Sans JavaScript, le bouton ouvre Calendly. Si le calendrier est bloqué, un lien vers Calendly reste visible.
+import { Image } from 'astro:assets';
+import trame from '../assets/v2/createurs/trame-nuit.webp';
+import photo from '../assets/v2/flotsam.webp';
 import { CALENDLY, EMAIL, QUESTIONS } from '../donnees';
 
 const calendrier = `${CALENDLY}?embed_type=Inline&hide_event_type_details=1&hide_gdpr_banner=1&primary_color=772ce8`;
 ---
-<section class="contact cadre" id="contact" aria-labelledby="titre-contact">
-  <h2 id="titre-contact">Parlons de ton projet</h2>
+<section class="contact papier grain" id="contact" aria-labelledby="titre-contact">
+  <div class="aplat"><Image class="trame" src={trame} alt="" widths={[720, 960, 1440]} sizes="(max-width: 700px) 231vw, 100vw" quality={80} loading="lazy" /></div>
+  <Image class="moi" src={photo} alt="Flotsam, monteur vidéo" widths={[480, 737]} sizes="(max-width: 700px) 91vw, 47vw" quality={90} loading="lazy" />
+  <h2 id="titre-contact">Parlons de<br />ton projet</h2>
 
-  <dl class="questions" id="faq">
-    {QUESTIONS.map(({ q, r }) => (
-      <div>
-        <dt>{q}</dt>
-        <dd>{r}</dd>
-      </div>
-    ))}
-  </dl>
+  <div class="gauche">
+    <p class="presentation">
+      <strong>Tu parleras directement avec moi.</strong>
+      <span>Flotsam, monteur vidéo indépendant basé en région parisienne. Montage, motion design, ads.</span>
+    </p>
+    <dl class="questions" id="faq">
+      {QUESTIONS.map(({ q, r }) => (
+        <div>
+          <dt>{q}</dt>
+          <dd>{r}</dd>
+        </div>
+      ))}
+    </dl>
+  </div>
 
-  <div class="calendrier" data-calendrier={calendrier}>
+  <div class="carte">
     <div class="invite">
+      <h3>Réserve <br />ton appel</h3>
+      <p class="phrase">Un appel gratuit de 30&nbsp;minutes pour parler de ton projet.</p>
       <a class="btn" href={CALENDLY}>Réserver un appel</a>
-      <p>Le calendrier est fourni par Calendly, qui peut déposer des cookies.</p>
+      <p class="cookies">Le calendrier est fourni par Calendly, qui peut déposer des cookies.</p>
     </div>
-    <p class="attente" tabindex="-1" hidden>Le calendrier se charge. S'il ne s'affiche pas, <a href={CALENDLY}>ouvre-le sur Calendly</a>.</p>
+    <div class="calendrier" data-calendrier={calendrier} hidden>
+      <p class="attente" tabindex="-1">Le calendrier se charge. S'il ne s'affiche pas, <a href={CALENDLY}>ouvre-le sur Calendly</a>.</p>
+    </div>
   </div>
 
   <p class="ecrire">Tu préfères écrire&nbsp;? <a href={`mailto:${EMAIL}`}>{EMAIL}</a></p>
@@ -33,8 +48,8 @@ const calendrier = `${CALENDLY}?embed_type=Inline&hide_event_type_details=1&hide
   const zone = document.querySelector<HTMLElement>('[data-calendrier]');
 
   if (zone) {
-    const bouton = zone.querySelector<HTMLAnchorElement>('.invite a')!;
-    const invite = zone.querySelector<HTMLElement>('.invite')!;
+    const invite = zone.parentElement!.querySelector<HTMLElement>('.invite')!;
+    const bouton = invite.querySelector('a')!;
     const attente = zone.querySelector<HTMLElement>('.attente')!;
     const cadre = document.createElement('iframe');
     cadre.title = 'Calendrier pour réserver un appel';
@@ -62,8 +77,7 @@ const calendrier = `${CALENDLY}?embed_type=Inline&hide_event_type_details=1&hide
       if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
       e.preventDefault();
       invite.hidden = true;
-      attente.hidden = false;
-      zone.classList.add('est-demande');
+      zone.hidden = false;
       attente.focus({ preventScroll: true });
       cadre.src = `${zone.dataset.calendrier}&embed_domain=${location.hostname}`;
       zone.append(cadre);
@@ -75,40 +89,116 @@ const calendrier = `${CALENDLY}?embed_type=Inline&hide_event_type_details=1&hide
 
 <style>
   .contact {
-    display: grid; grid-template-columns: 5fr 6fr; grid-template-rows: auto auto 1fr;
-    grid-template-areas: "titre calendrier" "questions calendrier" "ecrire calendrier";
-    column-gap: clamp(40px, 6vw, 96px);
-    padding-block: clamp(64px, 7vw, 104px);
+    position: relative; overflow: hidden;
+    display: grid; grid-template-columns: minmax(0, 1fr) calc(560 * var(--u)); grid-template-rows: auto auto 1fr; column-gap: calc(90 * var(--u));
+    padding: calc(150 * var(--u)) calc(48 * var(--u)) calc(130 * var(--u));
   }
-  h2 { grid-area: titre; font-size: clamp(36px, 5vw, 72px); font-weight: 700; line-height: 1; letter-spacing: -0.03em; text-wrap: balance; }
+  .contact::after { z-index: 0; } /* le grain reste sous la photo et les textes */
 
-  .questions { grid-area: questions; display: grid; gap: 28px; margin: clamp(32px, 3.6vw, 52px) 0 0; }
-  dt { font-size: 20px; font-weight: 700; line-height: 1.3; letter-spacing: -0.01em; }
-  dd { max-width: 54ch; margin: 6px 0 0; color: var(--gris); text-wrap: pretty; }
+  /* Aplat violet penché, à droite, qui se fond en points vers le bas. */
+  .aplat {
+    position: absolute; z-index: 1; right: calc(-180 * var(--u)); top: 0; bottom: 0; width: calc(740 * var(--u)); overflow: hidden;
+    background: var(--violet); transform: skewX(-7deg);
+  }
+  .trame { position: absolute; left: 0; bottom: 0; width: calc(1440 * var(--u)); max-width: none; height: auto; }
 
-  .ecrire { grid-area: ecrire; margin-top: clamp(32px, 3.6vw, 52px); color: var(--gris); }
-  .ecrire a { color: var(--blanc); font-weight: 700; text-underline-offset: 4px; white-space: nowrap; }
+  /* Photo définitive (Paul, 23/12/2026). Le fichier est coupé net à gauche sous 57,7 % de sa hauteur :
+     cette coupe doit toujours être cachée, par la carte sur ordinateur, par la présentation ailleurs.
+     Le masque enlève un reste de l'ancien fond, entre les cheveux et l'oreille. Le visage n'est pas touché. */
+  .moi {
+    position: absolute; z-index: 2; right: calc(-134 * var(--u)); top: calc(34 * var(--u)); width: calc(668 * var(--u)); max-width: none; height: auto;
+    -webkit-mask: radial-gradient(ellipse 1.02% 1.06% at 33.2% 12.4%, transparent 80%, #000 100%);
+    mask: radial-gradient(ellipse 1.02% 1.06% at 33.2% 12.4%, transparent 80%, #000 100%);
+  }
 
-  /* Même hauteur avant et après le clic : rien ne bouge sur ordinateur. */
-  .calendrier { grid-area: calendrier; position: relative; min-height: 620px; border-radius: 16px; background: var(--anthracite); }
-  .calendrier.est-pret { background: none; }
-  .invite, .attente { position: absolute; z-index: 1; inset: 0; display: grid; align-content: center; justify-items: center; gap: 20px; padding: 24px; text-align: center; }
-  .invite[hidden], .attente[hidden] { display: none; }
-  .invite p { max-width: 34ch; color: var(--gris); font-size: 15px; text-wrap: balance; }
+  h2 {
+    position: relative; z-index: 3; grid-column: 1 / -1; margin-bottom: calc(64 * var(--u));
+    font-weight: 900; font-size: calc(226 * var(--u)); letter-spacing: -0.045em; line-height: 0.84; white-space: nowrap;
+    -webkit-text-stroke: calc(22 * var(--u)) var(--blanc); paint-order: stroke fill;
+  }
+
+  .gauche, .carte, .ecrire { position: relative; z-index: 2; }
+  .presentation { margin-bottom: calc(64 * var(--u)); text-wrap: balance; }
+  .presentation strong { display: block; margin-bottom: calc(18 * var(--u)); font-weight: 900; font-size: calc(54 * var(--u)); letter-spacing: -0.035em; line-height: 1.02; }
+  .presentation span { display: block; max-width: calc(700 * var(--u)); font-size: max(18px, calc(27 * var(--u))); letter-spacing: -0.01em; line-height: 1.3; }
+
+  .questions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(52 * var(--u)) calc(56 * var(--u)); margin: 0; }
+  dt { margin-bottom: calc(10 * var(--u)); font-weight: 900; font-size: max(21px, calc(27 * var(--u))); letter-spacing: -0.02em; line-height: 1.15; }
+  dd { margin: 0; font-size: max(16px, calc(19 * var(--u))); line-height: 1.45; }
+
+  /* La carte garde la hauteur de la maquette : plus courte, elle laisserait voir la coupe de la photo.
+     Elle occupe aussi la ligne de l'email, qui ne bouge donc pas quand le calendrier s'ouvre. */
+  .carte {
+    z-index: 4; grid-column: 2; grid-row: 2 / span 2; align-self: start; min-height: calc(530 * var(--u));
+    display: grid; align-content: center; padding: calc(34 * var(--u)); background: var(--blanc);
+  }
+  .invite { text-align: center; text-wrap: balance; }
+  h3 { font-weight: 900; font-size: calc(100 * var(--u)); letter-spacing: -0.045em; line-height: 0.88; }
+  .phrase { margin: calc(38 * var(--u)) 0 calc(34 * var(--u)); font-size: max(18px, calc(24 * var(--u))); letter-spacing: -0.01em; line-height: 1.3; }
+  .invite .btn { width: 100%; margin-bottom: calc(16 * var(--u)); }
+  .cookies { font-size: max(14px, calc(14 * var(--u))); line-height: 1.4; }
+  .invite[hidden], .calendrier[hidden] { display: none; }
+  .calendrier { position: relative; min-height: 620px; background: var(--blanc); }
   /* Au-dessus du cadre encore invisible, sinon le lien ne se clique pas quand Calendly est bloqué. */
-  .attente { display: block; inset: 0 0 auto; padding-block: 48px; outline: none; }
+  .attente { position: absolute; z-index: 1; inset: 0 0 auto; padding: 48px 24px; text-align: center; text-wrap: balance; outline: none; }
   .attente a { text-underline-offset: 4px; }
-  .calendrier :global(iframe) { position: relative; display: block; width: 100%; height: 620px; border: 0; opacity: 0; transition: opacity 300ms var(--sortie); }
+  .calendrier :global(iframe) { display: block; width: 100%; height: 620px; border: 0; opacity: 0; transition: opacity 300ms var(--sortie); }
   .calendrier.est-pret > .attente { visibility: hidden; }
   .calendrier.est-pret :global(iframe) { opacity: 1; }
 
-  /* Tablette et téléphone : tout en colonne, le calendrier après les questions. */
-  @media (max-width: 960px) {
-    .contact { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "titre" "questions" "calendrier" "ecrire"; }
-    .questions { gap: 24px; }
-    .calendrier { margin-top: 40px; min-height: 260px; }
-    .calendrier.est-demande { min-height: 620px; }
-    .ecrire { margin-top: 24px; }
-    .ecrire a { display: inline-block; padding-block: 10px; }
+  .ecrire { grid-column: 1; margin-top: calc(60 * var(--u)); font-weight: 700; font-size: max(18px, calc(26 * var(--u))); }
+  .ecrire a { display: inline-block; text-underline-offset: 4px; }
+
+  /* Tablette (non dessinée) et mobile : tout en colonne. Le calendrier a besoin de toute la largeur. */
+  @media (max-width: 1100px) {
+    .contact { display: block; padding-bottom: calc(80 * var(--u)); }
+    .aplat { bottom: auto; height: calc(720 * var(--u)); }
+    .moi { clip-path: inset(0 0 42.27% 0); }
+    h2 { margin-bottom: 0; }
+    /* Bande de papier au bord penché, qui passe devant le bas de la photo.
+       --haut : sa distance au haut de la section, pour que le grain et le papier se raccordent sans trace. */
+    .presentation {
+      --haut: calc(-633.7 * var(--u));
+      margin: calc(104 * var(--u)) calc(-48 * var(--u)) calc(64 * var(--u)); padding: calc(72 * var(--u)) calc(48 * var(--u)) 0;
+      background: url("../assets/v2/grain.webp") 0 var(--haut) / 300px, var(--blanc) url("../assets/v2/papier.jpg") 0 var(--haut) / 900px;
+      clip-path: polygon(0 calc(40 * var(--u)), 100% 0, 100% 100%, 0 100%);
+    }
+    .presentation span { max-width: none; }
+    .carte { min-height: 0; margin: calc(72 * var(--u)) calc(-48 * var(--u)) 0; padding: calc(56 * var(--u)) calc(48 * var(--u)); background: var(--violet); }
+    .invite .btn { max-width: 420px; background: var(--blanc); color: var(--nuit); }
+    .invite { color: var(--blanc); }
+    h3 { font-size: calc(110 * var(--u)); }
+    h3 br { display: none; }
+  }
+  @media (max-width: 1100px) and (hover: hover) and (pointer: fine) {
+    .invite .btn:hover { background: var(--nuit); color: var(--blanc); }
+  }
+
+  @media (max-width: 700px) {
+    .contact { padding: calc(64 * var(--u)) calc(18 * var(--u)) calc(40 * var(--u)); }
+    .aplat { right: calc(-60 * var(--u)); width: calc(300 * var(--u)); height: calc(560 * var(--u)); }
+    .trame { width: calc(900 * var(--u)); }
+    .moi { right: calc(-26 * var(--u)); top: calc(207 * var(--u)); width: calc(352 * var(--u)); }
+    h2 { font-size: calc(77 * var(--u)); line-height: 0.88; -webkit-text-stroke-width: calc(10 * var(--u)); }
+    .presentation {
+      --haut: calc(-515.5 * var(--u));
+      margin: calc(316 * var(--u)) calc(-18 * var(--u)) calc(44 * var(--u)); padding: calc(26 * var(--u)) calc(18 * var(--u)) 0;
+      clip-path: polygon(0 calc(14 * var(--u)), 100% 0, 100% 100%, 0 100%);
+    }
+    .presentation strong { margin-bottom: calc(12 * var(--u)); font-size: calc(36 * var(--u)); }
+    .presentation span { font-size: calc(19 * var(--u)); }
+    .questions { grid-template-columns: minmax(0, 1fr); gap: calc(30 * var(--u)); }
+    .carte { margin: calc(44 * var(--u)) calc(-18 * var(--u)) 0; padding: calc(28 * var(--u)) calc(18 * var(--u)); }
+    h3 { font-size: calc(72 * var(--u)); }
+    h3 br { display: inline; }
+    .phrase { margin: calc(26 * var(--u)) 0 calc(24 * var(--u)); }
+    .invite .btn { max-width: none; }
+    .ecrire { margin-top: calc(40 * var(--u)); font-size: 18px; }
+  }
+
+  /* Petit téléphone à l'horizontale : titre un peu plus petit, sinon son « j » touche les cheveux.
+     Sa hauteur reste celle du grand titre : la photo et la suite ne bougent pas. */
+  @media (max-width: 700px) and (orientation: landscape) {
+    h2 { height: calc(135.52 * var(--u)); font-size: calc(66 * var(--u)); }
   }
 </style>
