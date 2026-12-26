@@ -86,6 +86,23 @@ const [mot1, mot2] = c.nom.split(' ');
   .choix img { width: max(44px, calc(56 * var(--u))); height: max(44px, calc(56 * var(--u))); object-fit: cover; }
   @media (hover: hover) and (pointer: fine) { .choix li a:hover { transform: translateY(-6px); } }
 
+  /* Glissement au doigt : chaque plan suit le doigt à sa vitesse, sans script. Navigateur trop ancien : tout glisse d'un bloc.
+     --avance : le chemin en plus de l'écran, les mêmes écarts que PLANS dans scripts/carrousel.js. */
+  @supports (animation-timeline: view()) {
+    @media (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+      .createur { view-timeline: --ecran inline; }
+      .createur :is(.photo, .infos), .createur:not(.createur--nassim-sahili) .nom, .createur--nassim-sahili :is(.mot1, .mot2) {
+        /* Pas de raccourci « animation » : l'outil de fabrication y range --ecran, et les navigateurs refusent alors la ligne. */
+        animation-name: plan; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: --ecran;
+      }
+      .createur .photo { --avance: 18cqw; }
+      .createur .infos { --avance: 8cqw; }
+      .createur :is(.nom, .mot2) { --avance: 60cqw; }
+      .createur--anyone .nom, .createur--nassim-sahili .mot1 { --avance: -35cqw; }
+    }
+  }
+  @keyframes plan { from { translate: var(--avance); } to { translate: calc(-1 * var(--avance)); } }
+
   /* Popcorn : la bande violette de l'accueil continue entre la trame et la photo. */
   .createur--popcorn { background: var(--nuit); }
   .bande { --creux: calc(var(--bande-depart) - var(--biais)); --long: var(--haut); top: 0; }

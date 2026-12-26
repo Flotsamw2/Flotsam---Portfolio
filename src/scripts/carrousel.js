@@ -1,7 +1,17 @@
 /* Carrousel des créateurs. Le glissement au doigt est celui du navigateur : ici, on suit seulement où il en est.
    Flèches, visages et points : le créateur suivant pousse celui d'avant, toujours d'un seul écran, même de Luz World à Popcorn.
    Défilement automatique : toutes les 6 s, arrêté pour de bon dès que le visiteur se sert du carrousel. */
-const PAUSE_MS = 6000, GLISSE_MS = 500;
+import { animer, reduit, surReduit } from './mouvement.js';
+const PAUSE_MS = 6000, GLISSE_MS = 700;
+// Chaque plan d'un écran a sa vitesse. ecart : chemin en plus de l'écran, en largeurs d'écran. Positif : devant, plus rapide ;
+// négatif : derrière, plus lent. duree : le fond s'arrête d'abord, les plans se posent juste après.
+// Au doigt, les mêmes écarts sont dans Createur.astro (--avance).
+const PLANS = [
+  { ou: '.photo', ecart: 0.18, duree: 800 },
+  { ou: '.createur--popcorn .nom, .createur--luz-world .nom, .mot2', ecart: 0.6, duree: 900 },
+  { ou: '.createur--anyone .nom, .createur--nassim-sahili .mot1', ecart: -0.35, duree: 900 },
+  { ou: '.infos', ecart: 0.08, duree: 750 }
+];
 
 export function lancerCarrousel() {
   const section = document.querySelector('[data-carrousel]');
@@ -12,9 +22,10 @@ export function lancerCarrousel() {
   const fleches = [...section.querySelectorAll('[data-pas]')];
   const nom = (i) => points[i].getAttribute('aria-label');
   const annonce = section.querySelector('[data-annonce]');
-  const reduit = matchMedia('(prefers-reduced-motion: reduce)');
   const n = createurs.length;
   let actif = -1, mouvements = [];
+  const plans = createurs.map((c) => PLANS.flatMap((p) => [...c.querySelectorAll(p.ou)].filter((e) => !e.closest('.mot1, .mot2') || c.id === 'nassim-sahili')
+    .map((element) => ({ element, ...p }))));
 
   function marquer(i) {
     if (i === actif) return;
@@ -35,21 +46,31 @@ export function lancerCarrousel() {
   function aller(i, sens = i > actif ? 1 : -1) {
     if (i === actif) return;
     charger();
+    // Où en est chaque écran, même en plein mouvement : un clic rapide repart de là, sans saut.
+    const large = scene.clientWidth, bord = scene.getBoundingClientRect().left;
+    const etat = createurs.map((c, j) => ({ x: c.getBoundingClientRect().left - bord, plans: plans[j].map((p) => parseFloat(getComputedStyle(p.element).translate) || 0) }));
+    const vus = etat.map((e) => Math.abs(e.x) < large - 1);
     finir();
-    const avant = actif;
     // Sans ça, le navigateur suit l'écran animé pour rester calé dessus, et saute un créateur.
     scene.style.scrollSnapType = 'none';
-    scene.scrollTo({ left: i * scene.clientWidth, behavior: 'instant' });
+    scene.scrollTo({ left: i * large, behavior: 'instant' });
     marquer(i);
-    if (reduit.matches) return finir();
-    // On est déjà sur le nouveau : l'ancien est ramené à l'écran le temps de sortir, le nouveau arrive de l'autre côté.
-    const options = { duration: GLISSE_MS, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' };
-    const x = (k) => ({ transform: `translateX(${k * 100}%)` });
-    mouvements = [
-      createurs[avant].animate([x(i - avant), x(i - avant - sens)], options),
-      createurs[i].animate([x(sens), x(0)], options)
-    ];
-    mouvements[1].onfinish = finir;
+    if (reduit()) return finir();
+    // Les écrans forment une bande : le nouveau se colle au dernier visible, puis toute la bande avance jusqu'à lui.
+    const places = etat.filter((e, j) => vus[j]).map((e) => e.x);
+    const depart = vus[i] ? etat[i].x : sens > 0 ? Math.max(...places) + large : Math.min(...places) - large;
+    createurs.forEach((c, j) => {
+      const entre = j === i;
+      if (!entre && !vus[j]) return;
+      const x0 = entre ? depart : etat[j].x, x1 = x0 - depart, place = (j - i) * large;
+      mouvements.push(animer(c, [{ transform: `translateX(${x0 - place}px)` }, { transform: `translateX(${x1 - place}px)` }], { duration: GLISSE_MS }));
+      plans[j].forEach((p, k) => {
+        const de = vus[j] ? etat[j].plans[k] : p.ecart * x0;
+        mouvements.push(animer(p.element, [{ translate: `${de}px` }, { translate: `${p.ecart * x1}px` }], { duration: entre ? p.duree : GLISSE_MS }));
+      });
+    });
+    const encours = mouvements;
+    encours[0].finished.then(() => { if (encours === mouvements) scene.style.scrollSnapType = ''; }, () => {});
   }
 
   // Une demande du visiteur : adresse à jour, annonce pour les lecteurs d'écran, clavier gardé sur le même visage.
@@ -105,7 +126,7 @@ export function lancerCarrousel() {
   const occupe = () => doigt || document.querySelector('dialog[open]') || (survol.matches && section.querySelector('a:hover, button:hover'));
   function relancer(delai = PAUSE_MS) {
     clearTimeout(minuteur);
-    if (arrete || reduit.matches || !visible || document.hidden) return;
+    if (arrete || reduit() || !visible || document.hidden) return;
     minuteur = setTimeout(() => {
       if (occupe() || !pret((actif + 1) % n)) return relancer(1000);
       aller((actif + 1) % n, 1);
@@ -133,7 +154,7 @@ export function lancerCarrousel() {
     if (vu !== visible) { visible = vu; relancer(); }
   }, { threshold: [0, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8] }).observe(section);
   document.addEventListener('visibilitychange', () => relancer());
-  reduit.addEventListener('change', () => relancer());
+  surReduit(() => { finir(); relancer(); });
 
   scene.addEventListener('scroll', () => { charger(); lire(); }, { passive: true });
   lire();
