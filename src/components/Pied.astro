@@ -24,12 +24,13 @@ import { EMAIL, INSTAGRAM } from '../donnees';
 
 <style>
   .pied {
-    display: flex; align-items: center; gap: calc(28 * var(--u)); padding: calc(34 * var(--u)) calc(48 * var(--u));
+    display: flex; align-items: center; gap: calc(28 * var(--u)); padding: calc(34 * var(--u)) calc(var(--marge) + 48 * var(--u));
     background: #111218; font-size: max(15px, calc(16 * var(--u)));
   }
   .logo { flex: none; border-radius: 50%; }
   .logo img { width: max(56px, calc(72 * var(--u))); height: auto; }
-  .instagram { flex: none; display: grid; place-items: center; width: 44px; height: 44px; font-size: 22px; }
+  /* L'icône grandit avec le texte du pied de page, comme dans la maquette (22 pour 16). */
+  .instagram { flex: none; display: grid; place-items: center; width: max(44px, calc(44 * var(--u))); height: max(44px, calc(44 * var(--u))); font-size: max(22px, calc(22 * var(--u))); }
   a { text-underline-offset: 4px; }
   /* Zones de clic de 44 px, sans changer le dessin. */
   .email, ul a { display: flex; align-items: center; min-height: 44px; }
@@ -45,6 +46,7 @@ import { EMAIL, INSTAGRAM } from '../donnees';
   }
   @media (max-width: 700px) {
     .pied { gap: calc(14 * var(--u)); padding: calc(32 * var(--u)) calc(20 * var(--u)); }
+    .instagram { width: 44px; height: 44px; font-size: 22px; }
     ul { flex-wrap: wrap; gap: calc(6 * var(--u)) calc(20 * var(--u)); }
   }
 

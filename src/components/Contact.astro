@@ -91,24 +91,33 @@ const calendrier = `${CALENDLY}?embed_type=Inline&hide_event_type_details=1&hide
   .contact {
     position: relative; overflow: hidden;
     display: grid; grid-template-columns: minmax(0, 1fr) calc(560 * var(--u)); grid-template-rows: auto auto 1fr; column-gap: calc(90 * var(--u));
-    padding: calc(150 * var(--u)) calc(48 * var(--u)) calc(130 * var(--u));
+    padding: calc(150 * var(--u)) calc(var(--marge) + 48 * var(--u)) calc(130 * var(--u));
   }
   .contact::after { z-index: 0; } /* le grain reste sous la photo et les textes */
 
   /* Aplat violet penché, à droite, qui se fond en points vers le bas. */
   .aplat {
-    position: absolute; z-index: 1; right: calc(-180 * var(--u)); top: 0; bottom: 0; width: calc(740 * var(--u)); overflow: hidden;
+    position: absolute; z-index: 1; right: calc(-180 * var(--large)); top: 0; bottom: 0; width: calc(100% - var(--marge) - 880 * var(--u) + 180 * var(--large)); overflow: hidden;
     background: var(--violet); transform: skewX(-7deg);
   }
-  .trame { position: absolute; left: 0; bottom: 0; width: calc(1440 * var(--u)); max-width: none; height: auto; }
+  .trame { position: absolute; left: 0; bottom: 0; width: max(1440 * var(--u), 100%); max-width: none; height: auto; }
 
   /* Photo définitive (Paul, 23/12/2026). Le fichier est coupé net à gauche sous 57,7 % de sa hauteur :
      cette coupe doit toujours être cachée, par la carte sur ordinateur, par la présentation ailleurs.
      Le masque enlève un reste de l'ancien fond, entre les cheveux et l'oreille. Le visage n'est pas touché. */
   .moi {
-    position: absolute; z-index: 2; right: calc(-134 * var(--u)); top: calc(34 * var(--u)); width: calc(668 * var(--u)); max-width: none; height: auto;
+    position: absolute; z-index: 2; right: calc(var(--marge) - 134 * var(--u)); top: calc(34 * var(--u)); width: calc(668 * var(--u)); max-width: none; height: auto;
     -webkit-mask: radial-gradient(ellipse 1.02% 1.06% at 33.2% 12.4%, transparent 80%, #000 100%);
     mask: radial-gradient(ellipse 1.02% 1.06% at 33.2% 12.4%, transparent 80%, #000 100%);
+  }
+
+  /* Grand écran : le bras n'est plus coupé par le bord de l'écran. Sous 57,7 %, le fichier contient une copie en miroir du bras :
+     il se fond avant, juste sous le haut de la carte. */
+  @media (min-width: 1921px) {
+    .moi {
+      -webkit-mask: radial-gradient(ellipse 1.02% 1.06% at 33.2% 12.4%, transparent 80%, #000 100%), linear-gradient(180deg, #000 51.5%, transparent 57.4%); -webkit-mask-composite: source-in;
+      mask: radial-gradient(ellipse 1.02% 1.06% at 33.2% 12.4%, transparent 80%, #000 100%) intersect, linear-gradient(180deg, #000 51.5%, transparent 57.4%);
+    }
   }
 
   h2 {

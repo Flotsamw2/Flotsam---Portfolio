@@ -7,9 +7,13 @@
 
 :root {
   /* Unité de la maquette : 1 px du dessin, agrandi avec la largeur de l'écran.
-     Le dessin ordinateur fait 1440 de large, le dessin mobile 390. */
-  --u: calc(100vw / 1440);
-  --plein: calc(100vw / 1440); /* la même, que rien ne réduit : --u est plus petite dans le carrousel quand l'écran est bas */
+     Le dessin ordinateur fait 1440 de large, le dessin mobile 390.
+     Au-delà de 1920 px (choix de Paul, 26/12/2026), le contenu ne grandit plus et reste au centre : --marge est la place
+     de chaque côté, zéro en dessous. Les fonds et les images vont jusqu'aux bords, avec --large, qui n'a pas de limite. */
+  --u: calc(min(100vw, 1920px) / 1440);
+  --large: calc(100vw / 1440);
+  --marge: max(0px, (100vw - 1920px) / 2);
+  --plein: calc(min(100vw, 1920px) / 1440); /* la même que --u, que rien ne réduit : --u est plus petite dans le carrousel quand l'écran est bas */
   --violet: #772CE8;      /* couleur signature, intouchable */
   --nuit: #1A1B22;
   --anthracite: #272932;
@@ -19,12 +23,12 @@
   --sortie: cubic-bezier(0.16, 1, 0.3, 1);
   --bascule: cubic-bezier(0.65, 0, 0.35, 1);
 }
-@media (max-width: 700px) { :root { --u: calc(100vw / 390); --plein: calc(100vw / 390); } }
+@media (max-width: 700px) { :root { --u: calc(100vw / 390); --plein: calc(100vw / 390); --large: calc(100vw / 390); } }
 /* Même unité, mesurée sans la barre de défilement (15 px sous Windows) : rien ne se décale. */
 @supports (width: 1cqw) {
   body { container-type: inline-size; }
-  body > * { --u: calc(100cqw / 1440); --plein: calc(100cqw / 1440); }
-  @media (max-width: 700px) { body > * { --u: calc(100cqw / 390); --plein: calc(100cqw / 390); } }
+  body > * { --u: calc(min(100cqw, 1920px) / 1440); --plein: calc(min(100cqw, 1920px) / 1440); --large: calc(100cqw / 1440); --marge: max(0px, (100cqw - 1920px) / 2); }
+  @media (max-width: 700px) { body > * { --u: calc(100cqw / 390); --plein: calc(100cqw / 390); --large: calc(100cqw / 390); } }
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -59,7 +63,10 @@ button { font: inherit; color: inherit; }
 /* Bande violette qui sort du bouton « Réserver un appel » de l'accueil et descend dans Popcorn.
    Deux morceaux, un dans Duo.astro et un dans Createur.astro, posés sur la même droite penchée de 9 degrés.
    Chaque morceau donne --creux (distance entre le départ de la bande et son propre haut) et --long (sa hauteur). */
-main { --bande-large: calc(440 * var(--plein)); --bande-droite: calc(48 * var(--plein)); --bande-depart: calc(161 * var(--plein)); }
+main {
+  --leve: calc(70 * (var(--large) - var(--plein))); /* grand écran : le biais des créateurs monte plus haut sur l'accueil, son contenu aussi */
+  --bande-large: calc(440 * var(--plein)); --bande-droite: calc(var(--marge) + 48 * var(--plein)); --bande-depart: calc(161 * var(--plein) + var(--leve));
+}
 @media (max-width: 700px) {
   main { --bande-large: calc(180 * var(--plein)); --bande-droite: calc(144 * var(--plein)); --bande-depart: calc(62 * var(--plein)); }
 }

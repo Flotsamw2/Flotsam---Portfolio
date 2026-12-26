@@ -93,49 +93,58 @@ const [mot1, mot2] = c.nom.split(' ');
     opacity: 0.16; transform: scaleX(-1);
     -webkit-mask: linear-gradient(180deg, transparent 6%, #000 46%); mask: linear-gradient(180deg, transparent 6%, #000 46%);
   }
-  .createur--popcorn .photo { top: calc(26 * var(--u) + 0.2 * var(--plus)); right: calc(-4 * var(--u)); width: calc(744 * var(--u) + 0.8 * var(--plus)); }
-  .sol { inset: auto 0 0 0; z-index: 3; height: calc(260 * var(--u)); background: var(--nuit); clip-path: polygon(0 calc(70 * var(--u)), 100% 0, 100% 100%, 0 100%); }
+  .createur--popcorn .photo { top: calc(26 * var(--u) + 0.2 * var(--plus)); width: calc(744 * var(--u) + 0.8 * var(--plus));
+    /* Collée au bord de l'écran, où le fichier est coupé net. Au-delà de 2560 px, ou sur un grand écran bas,
+       elle s'en détache pour rester contre le nom, et ce bord se fond. */
+    --ecart: max(0px, var(--marge) - max(0px, 320px - 0.8 * var(--rab))); right: calc(-4 * var(--u) + var(--ecart));
+    -webkit-mask: linear-gradient(270deg, transparent, #000 min(4 * var(--ecart), 16%)); mask: linear-gradient(270deg, transparent, #000 min(4 * var(--ecart), 16%)); }
+  .sol { --bout: calc(70 * var(--marge) / 1440); inset: auto 0 0 0; z-index: 3; height: calc(260 * var(--u) + var(--bout)); background: var(--nuit); clip-path: polygon(0 calc(70 * var(--u) + 2 * var(--bout)), 100% 0, 100% 100%, 0 100%); }
   .createur--popcorn .nom {
-    left: calc(34 * var(--u) + 0.4 * var(--rab)); bottom: calc(58 * var(--u) + 0.1 * var(--plus)); z-index: 6; font-size: calc(350 * var(--u) + 0.02 * var(--rab));
+    left: calc(var(--marge) + 34 * var(--u) + 0.4 * var(--rab)); bottom: calc(58 * var(--u) + 0.1 * var(--plus)); z-index: 6; font-size: calc(350 * var(--u) + 0.02 * var(--rab));
     -webkit-text-stroke: calc(22 * var(--u)) var(--nuit); paint-order: stroke fill;
   }
-  .createur--popcorn .infos { left: max(56 * var(--u) + 0.05 * var(--rab), var(--fleche) + 12px); top: calc(132 * var(--u) + 0.55 * var(--plus)); width: calc(480 * var(--u)); }
+  .createur--popcorn .infos { left: max(var(--marge) + 56 * var(--u) + 0.05 * var(--rab), var(--fleche) + 12px); top: calc(132 * var(--u) + 0.55 * var(--plus)); width: calc(480 * var(--u)); }
 
   /* Nassim Sahili : le prénom derrière lui, le nom devant. */
-  .createur--nassim-sahili .aplat { inset: 0 calc(-90 * var(--u)) 0 auto; width: calc(590 * var(--u) + 0.4 * var(--rab)); background: var(--violet); transform: skewX(-9deg); }
-  .createur--nassim-sahili .photo { left: calc(806 * var(--u) + 0.6 * var(--rab)); top: calc(60 * var(--u)); width: calc(500 * var(--u)); }
-  .createur--nassim-sahili .mot1 { left: calc(34 * var(--u) + 0.05 * var(--rab)); top: calc(150 * var(--u) + 0.3 * var(--plus)); z-index: 1; font-size: calc(266 * var(--u) + 0.17 * var(--rab)); }
+  .createur--nassim-sahili .aplat { inset: 0 calc(-90 * var(--u)) 0 auto; width: calc(var(--marge) + 590 * var(--u) + 0.4 * var(--rab)); background: var(--violet); transform: skewX(-9deg); }
+  .createur--nassim-sahili .photo { left: calc(var(--marge) + 806 * var(--u) + 0.6 * var(--rab)); top: calc(60 * var(--u)); width: calc(500 * var(--u)); }
+  .createur--nassim-sahili .mot1 { left: calc(var(--marge) + 34 * var(--u) + 0.05 * var(--rab)); top: calc(150 * var(--u) + 0.3 * var(--plus)); z-index: 1; font-size: calc(266 * var(--u) + 0.17 * var(--rab)); }
   .createur--nassim-sahili .mot2 {
-    right: calc(40 * var(--u) + 0.3 * var(--rab)); bottom: calc(64 * var(--u)); z-index: 6; font-size: calc(270 * var(--u)); color: var(--blanc);
+    right: calc(var(--marge) + 40 * var(--u) + 0.3 * var(--rab)); bottom: calc(64 * var(--u)); z-index: 6; font-size: calc(270 * var(--u)); color: var(--blanc);
     -webkit-text-stroke: calc(20 * var(--u)) var(--violet); paint-order: stroke fill; /* plus fin, un filet de la photo passe entre le « i » et le « l » */
   }
-  .createur--nassim-sahili .infos { left: max(56 * var(--u) + 0.05 * var(--rab), var(--fleche) + 12px); bottom: calc(66 * var(--u)); width: calc(420 * var(--u)); }
+  .createur--nassim-sahili .infos { left: max(var(--marge) + 56 * var(--u) + 0.05 * var(--rab), var(--fleche) + 12px); bottom: calc(66 * var(--u)); width: calc(420 * var(--u)); }
 
   /* Anyone : la photo passe devant le nom. */
   .createur--anyone { background: var(--violet); }
-  .createur--anyone .photo { left: calc(-40 * var(--u)); bottom: 0; width: calc(852 * var(--u) + 0.8 * min(0px, var(--plus))); }
+  .createur--anyone .photo { left: calc(var(--marge) - 40 * var(--u)); bottom: 0; width: calc(852 * var(--u) + 0.8 * min(0px, var(--plus))); }
   /* La veste est coupée par le bord de la photo : elle se fond dans le fond à droite et en bas. Le visage s'arrête à 66 %, avant les deux fondus. */
   .createur--anyone .photo {
     --fin: 100%; --debut: 74%;
     -webkit-mask: linear-gradient(90deg, #000 72%, transparent 98%), linear-gradient(180deg, #000 var(--debut), transparent var(--fin)); -webkit-mask-composite: source-in;
     mask: linear-gradient(90deg, #000 72%, transparent 98%) intersect, linear-gradient(180deg, #000 var(--debut), transparent var(--fin));
   }
-  .createur--anyone .nom { right: calc(40 * var(--u) + 0.28 * var(--rab)); top: calc(118 * var(--u) + 0.6 * var(--plus)); font-size: calc(284 * var(--u) + 0.14 * min(var(--rab), 260 * var(--u))); }
-  .createur--anyone .infos { left: calc(820 * var(--u) + 0.5 * var(--rab)); top: calc(470 * var(--u) + 0.55 * var(--plus)); width: calc(560 * var(--u)); }
+  .createur--anyone .nom { right: calc(var(--marge) + 40 * var(--u) + 0.28 * var(--rab)); top: calc(118 * var(--u) + 0.6 * var(--plus)); font-size: calc(284 * var(--u) + 0.14 * min(var(--rab), 260 * var(--u))); }
+  .createur--anyone .infos { left: calc(var(--marge) + 820 * var(--u) + 0.5 * var(--rab)); top: calc(470 * var(--u) + 0.55 * var(--plus)); width: calc(560 * var(--u)); }
 
   /* Luz World : l'enseigne telle quelle, bords nets. Elle commence après la flèche, qui couvrirait sinon la boucle du L. */
   .createur--luz-world { background: var(--nuit); }
-  .createur--luz-world .aplat { left: calc(760 * var(--u)); }
+  .createur--luz-world .aplat { left: calc(var(--marge) + 760 * var(--u)); }
   .createur--luz-world .trame { height: 100%; object-fit: cover; object-position: 0 0; }
-  .createur--luz-world .photo { left: var(--fleche); top: 0; width: calc(906 * var(--u) - var(--fleche)); height: 100%; object-fit: cover; object-position: 0 45%; }
+  .createur--luz-world .photo {
+    /* Grand écran : elle s'étire vers la gauche, sans être coupée en hauteur au point de perdre ses lettres (1.22). */
+    --gauche: max(var(--fleche), var(--marge) + 906 * var(--u) - 1.22 * var(--haut));
+    left: var(--gauche); top: 0; width: calc(var(--marge) + 906 * var(--u) - var(--gauche)); height: 100%; object-fit: cover; object-position: 0 45%; }
   .createur--luz-world .nom {
-    position: absolute; left: calc(930 * var(--u) + 0.3 * var(--rab)); top: calc(128 * var(--u) + 0.6 * var(--plus)); z-index: 3; width: min-content;
+    position: absolute; left: calc(var(--marge) + 930 * var(--u) + 0.3 * var(--rab)); top: calc(128 * var(--u) + 0.6 * var(--plus)); z-index: 3; width: min-content;
     font-size: calc(176 * var(--u) + 0.03 * var(--rab)); line-height: 0.84; white-space: normal;
   }
   .createur--luz-world :is(.mot1, .mot2) { position: static; line-height: inherit; }
-  .createur--luz-world .infos { left: calc(944 * var(--u) + 0.3 * var(--rab)); top: calc(476 * var(--u) + 0.6 * var(--plus)); width: calc(460 * var(--u)); }
+  .createur--luz-world .infos { left: calc(var(--marge) + 944 * var(--u) + 0.3 * var(--rab)); top: calc(476 * var(--u) + 0.6 * var(--plus)); width: calc(460 * var(--u)); }
   .createur--luz-world .chiffre { font-size: calc(112 * var(--u)); }
   .createur--luz-world .actions { width: calc(460 * var(--u)); }
+
+  @media (min-width: 1921px) { .createur--luz-world .photo { object-position: 0 5%; } } /* le haut du L reste entier */
 
   /* La trame couvre toujours toute la hauteur, même quand l'écran est resserré. */
   @media (min-width: 701px) { .trame { height: 100%; object-fit: cover; object-position: 0 100%; } }

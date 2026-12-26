@@ -21,17 +21,22 @@ const tailles = ['100vw', '54vw', '57vw'].map((t) => `(max-width: 700px) 119vw, 
 </section>
 
 <style>
-  .creations { position: relative; overflow: hidden; height: calc(1120 * var(--u)); }
+  /* --i : unité des images. Sur grand écran elles vont d'un bord à l'autre, donc elles grandissent un peu en hauteur, moins que l'écran.
+     --haut-images garde la première contre le bas du titre. */
+  .creations {
+    --i: calc(var(--u) + 0.454 * (var(--large) - var(--u))); --haut-images: calc(205 * var(--u) - 35 * var(--i));
+    position: relative; overflow: hidden; height: calc(var(--haut-images) + 950 * var(--i));
+  }
 
   /* Aplat violet penché, à droite. Ses points deviennent plus denses vers le bas. */
   .aplat {
-    position: absolute; right: calc(-220 * var(--u)); top: 0; bottom: 0; width: calc(640 * var(--u)); overflow: hidden;
+    position: absolute; right: calc(-220 * var(--large)); top: 0; bottom: 0; width: calc(100% - var(--marge) - 1020 * var(--u) + 220 * var(--large)); overflow: hidden;
     background: var(--violet); transform: skewX(-7deg);
   }
-  .trame { position: absolute; left: 0; bottom: 0; width: calc(1440 * var(--u)); max-width: none; height: auto; transform: scaleY(-1); opacity: 0.85; }
+  .trame { position: absolute; left: 0; bottom: 0; width: calc(1440 / 1120 * (var(--haut-images) + 950 * var(--i))); max-width: none; height: auto; transform: scaleY(-1); opacity: 0.85; }
 
   h2 {
-    position: absolute; left: calc(44 * var(--u)); top: calc(74 * var(--u)); z-index: 6;
+    position: absolute; left: calc(var(--marge) + 44 * var(--u)); top: calc(74 * var(--u)); z-index: 6;
     font-weight: 900; font-size: calc(186 * var(--u)); letter-spacing: -0.045em; line-height: 0.8; white-space: nowrap;
     /* 22 au lieu de 20 dans la maquette : à 20, un filet noir passe entre le « t » et le « i ». */
     -webkit-text-stroke: calc(22 * var(--u)) var(--blanc); paint-order: stroke fill;
@@ -47,17 +52,23 @@ const tailles = ['100vw', '54vw', '57vw'].map((t) => `(max-width: 700px) 119vw, 
   .texte { display: flex; align-items: center; gap: calc(18 * var(--u)); }
 
   .creation--1 {
-    left: 0; right: 0; top: calc(170 * var(--u)); height: calc(560 * var(--u));
-    clip-path: polygon(0 calc(70 * var(--u)), 100% 0, 100% 87%, 0 100%);
+    left: 0; right: 0; top: var(--haut-images); height: calc(560 * var(--i));
+    clip-path: polygon(0 calc(70 * var(--i)), 100% 0, 100% 87%, 0 100%);
   }
   .creation--1 .image { object-position: 50% 0; }
   .creation--2 {
-    left: 0; top: calc(690 * var(--u)); width: calc(752 * var(--u)); height: calc(430 * var(--u));
-    clip-path: polygon(0 calc(54 * var(--u)), 100% calc(18 * var(--u)), 91% 100%, 0 100%);
+    left: 0; top: calc(var(--haut-images) + 520 * var(--i)); width: calc(752 * var(--large)); height: calc(430 * var(--i));
+    clip-path: polygon(0 calc(54 * var(--i)), 100% calc(18 * var(--i)), 91% 100%, 0 100%);
   }
   .creation--3 {
-    right: 0; top: calc(660 * var(--u)); width: calc(744 * var(--u)); height: calc(460 * var(--u));
-    clip-path: polygon(9.5% calc(46 * var(--u)), 100% calc(10 * var(--u)), 100% 100%, 0 100%);
+    right: 0; top: calc(var(--haut-images) + 490 * var(--i)); width: calc(744 * var(--large)); height: calc(460 * var(--i));
+    clip-path: polygon(9.5% calc(46 * var(--i)), 100% calc(10 * var(--i)), 100% 100%, 0 100%);
+  }
+
+  /* Grand écran : les étiquettes s'alignent sur le contenu. Celle du haut monte un peu, sinon le biais couperait son texte. */
+  @media (min-width: 1921px) {
+    .creation:is(.creation--1, .creation--2) h3 { padding-left: calc(var(--marge) + 24 * var(--u)); }
+    .creation--1 h3 { padding-bottom: calc(18 * var(--u) + min(0.096 * var(--marge), 30px)); }
   }
 
   /* La découpe cacherait un contour posé autour de la vidéo : il entoure le titre. */

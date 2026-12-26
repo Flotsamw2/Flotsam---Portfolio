@@ -57,20 +57,20 @@ const films = [film1, film2, film3, film4];
     background: linear-gradient(180deg, rgb(26 27 34 / 0.4) 0, rgb(26 27 34 / 0) 24%, rgb(26 27 34 / 0) 40%, rgb(26 27 34 / 0.72) 74%);
   }
   .trame {
-    position: absolute; inset: auto 0 0 0; height: calc(520 * var(--u));
-    background: url("../assets/v2/trame-nuit.webp") 0 100% / calc(1440 * var(--u)) auto no-repeat;
+    position: absolute; inset: auto 0 0 0; height: calc(520 * var(--large));
+    background: url("../assets/v2/trame-nuit.webp") 0 100% / calc(1440 * var(--large)) auto no-repeat;
   }
 
   .vues, .unite, .metier { position: absolute; z-index: 5; white-space: nowrap; }
-  .vues, .unite { bottom: calc(246 * var(--u)); font-weight: 900; line-height: 0.8; }
-  .vues { left: calc(38 * var(--u)); font-size: calc(262 * var(--u)); letter-spacing: -0.06em; }
-  .unite { left: calc(786 * var(--u)); font-size: calc(88 * var(--u)); letter-spacing: -0.045em; }
+  .vues, .unite { bottom: calc(246 * var(--u) + var(--leve)); font-weight: 900; line-height: 0.8; }
+  .vues { left: calc(var(--marge) + 38 * var(--u)); font-size: calc(262 * var(--u)); letter-spacing: -0.06em; }
+  .unite { left: calc(var(--marge) + 786 * var(--u)); font-size: calc(88 * var(--u)); letter-spacing: -0.045em; }
   .metier {
-    left: calc(52 * var(--u)); bottom: calc(146 * var(--u));
+    left: calc(var(--marge) + 52 * var(--u)); bottom: calc(146 * var(--u) + var(--leve));
     font-size: calc(32 * var(--u)); line-height: 1.15; letter-spacing: -0.01em;
   }
   .boutons {
-    position: absolute; z-index: 6; right: calc(48 * var(--u)); bottom: calc(122 * var(--u));
+    position: absolute; z-index: 6; right: calc(var(--marge) + 48 * var(--u)); bottom: calc(122 * var(--u) + var(--leve));
     display: flex; gap: calc(18 * var(--u));
   }
   .boutons .btn { min-height: max(48px, calc(78 * var(--u))); padding: 0 calc(40 * var(--u)); font-size: max(16px, calc(25 * var(--u))); }
@@ -98,13 +98,21 @@ const films = [film1, film2, film3, film4];
       left: auto; width: calc(var(--accueil) * 16 / 9); transform: translateY(-4%);
       -webkit-mask: linear-gradient(90deg, transparent, #000 35%); mask: linear-gradient(90deg, transparent, #000 35%);
     }
-    .trame { bottom: calc(-110 * var(--u)); }
+    .trame { bottom: calc(410 * var(--u) + var(--leve) - 520 * var(--large)); } /* son haut reste au même endroit par rapport au chiffre, sous les visages */
     .vues { font-size: calc(236 * var(--u)); }
-    .unite { left: calc(712 * var(--u)); font-size: calc(79 * var(--u)); }
+    .unite { left: calc(var(--marge) + 712 * var(--u)); font-size: calc(79 * var(--u)); }
   }
   /* Autour du Full HD, le visage reste au-dessus du « M » : image réduite de 6 % pour que la barbe ne le touche pas. */
   @media (min-width: 701px) and (min-aspect-ratio: 7/4) and (max-aspect-ratio: 2/1) and (min-height: 501px) {
     .film { bottom: 6%; width: calc(var(--accueil) * 0.94 * 16 / 9); }
+  }
+  /* Grand écran (2560 x 1440 et plus) : le chiffre ne grandit plus, il tient sous le visage. L'image va donc d'un bord à l'autre, sans fondu.
+     Écran trop bas ou très allongé : le visage passerait derrière le chiffre, on garde l'image calée à droite. */
+  @media (min-width: 2200px) and (min-height: 1250px) and (min-aspect-ratio: 7/4) and (max-aspect-ratio: 12/5) {
+    .film { inset: 0; width: auto; transform: none; -webkit-mask: none; mask: none; }
+    .film img { object-position: 50% 35%; }
+    .film img:nth-child(4) { object-position: 50% 100%; }
+    .trame { bottom: calc(-110 * var(--large)); }
   }
   /* Petit téléphone à l'horizontale : dessin mobile, la trame commence sous le visage. */
   @media (max-width: 700px) and (orientation: landscape) and (max-height: 500px) {

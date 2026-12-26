@@ -37,7 +37,7 @@ const fleches = [
     --plus: min(0px, var(--place) - 900 * var(--u));
     --haut: calc(900 * var(--u) + var(--plus));
     --rab: calc(1440 * var(--plein) - 1440 * var(--u));
-    --biais: calc(70 * var(--u));
+    --biais: calc(70 * var(--u) + 70 * (var(--large) - var(--plein)));
     --fleche: max(44px, calc(40 * var(--plein)));
     --fleche-haut: calc(0.5 * (var(--haut) - var(--fleche)));
     position: relative; margin-top: calc(-1 * var(--biais));
