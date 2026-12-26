@@ -113,9 +113,14 @@ const calendrier = `${CALENDLY}?embed_type=Inline&hide_event_type_details=1&hide
   }
 
   h2 {
+    --ligne: 0.84; --lisere: calc(22 * var(--u));
     position: relative; z-index: 3; grid-column: 1 / -1; margin-bottom: calc(64 * var(--u));
-    font-weight: 900; font-size: calc(226 * var(--u)); letter-spacing: -0.045em; line-height: 0.84; white-space: nowrap;
-    -webkit-text-stroke: calc(22 * var(--u)) var(--blanc); paint-order: stroke fill;
+    font-weight: 900; font-size: calc(226 * var(--u)); letter-spacing: -0.045em; line-height: var(--ligne); white-space: nowrap;
+    -webkit-text-stroke: var(--lisere) var(--blanc); paint-order: stroke fill;
+    /* Le contour du « e » de « de » finit par une petite pointe à droite. Un trou minuscule, au bord exact du contour, l'enlève :
+       le reste du titre n'est pas découpé. Places mesurées sur la lettre, en em, donc justes à toutes les tailles. */
+    --x: calc(4.6246em + 0.5 * var(--lisere)); --y: calc(0.5em * var(--ligne) + 0.2em - 0.5 * var(--lisere));
+    clip-path: polygon(-1em -1em, 9em -1em, 9em var(--y), var(--x) var(--y), var(--x) calc(var(--y) + 0.2em), calc(var(--x) + 0.05em) calc(var(--y) + 0.2em), calc(var(--x) + 0.05em) var(--y), 9em var(--y), 9em 4em, -1em 4em);
   }
 
   .gauche, .carte, .ecrire { position: relative; z-index: 2; }
@@ -182,7 +187,7 @@ const calendrier = `${CALENDLY}?embed_type=Inline&hide_event_type_details=1&hide
     .aplat { right: calc(-60 * var(--u)); width: calc(300 * var(--u)); height: calc(560 * var(--u)); }
     .trame { width: calc(900 * var(--u)); }
     .moi { right: calc(-26 * var(--u)); top: calc(207 * var(--u)); width: calc(352 * var(--u)); }
-    h2 { font-size: calc(77 * var(--u)); line-height: 0.88; -webkit-text-stroke-width: calc(10 * var(--u)); }
+    h2 { --ligne: 0.88; --lisere: calc(10 * var(--u)); font-size: calc(77 * var(--u)); }
     .presentation {
       --haut: calc(-515.5 * var(--u));
       margin: calc(316 * var(--u)) calc(-18 * var(--u)) calc(44 * var(--u)); padding: calc(26 * var(--u)) calc(18 * var(--u)) 0;

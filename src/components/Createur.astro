@@ -129,6 +129,7 @@ const [mot1, mot2] = c.nom.split(' ');
   .createur--popcorn .nom {
     left: calc(var(--marge) + 34 * var(--u) + 0.4 * var(--rab)); bottom: calc(58 * var(--u) + 0.1 * var(--plus)); z-index: 6; font-size: calc(350 * var(--u) + 0.02 * var(--rab));
     -webkit-text-stroke: calc(22 * var(--u)) var(--nuit); paint-order: stroke fill;
+    pointer-events: none; /* sa zone invisible, plus haute que ses lettres, bloquait la souris sur les visages et le bouton */
   }
   .createur--popcorn .infos { left: max(var(--marge) + 56 * var(--u) + 0.05 * var(--rab), var(--fleche) + 12px); top: calc(132 * var(--u) + 0.55 * var(--plus)); width: calc(480 * var(--u)); }
 
