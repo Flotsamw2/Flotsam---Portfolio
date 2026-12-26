@@ -77,6 +77,24 @@ main {
   width: calc(var(--bande-large) + 0.1584 * var(--long)); background: var(--violet);
   clip-path: polygon(calc(0.1584 * var(--long)) 0, 100% 0, var(--bande-large) 100%, 0 100%);
 }
+/* La bande se déroule en deux temps : à l'ouverture, du bouton jusqu'au bas de l'écran ; puis dans Popcorn quand il arrive
+   (scripts/bande.js). Les deux morceaux partent ensemble et suivent la même pointe en biais : on voit une seule bande.
+   --bande-vue : longueur visible à l'ouverture. Sans JavaScript ou avec « réduire les animations », elle est entière tout de suite. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  main { --bande-vue: calc(var(--bande-depart) + max(0px, 100svh - var(--accueil))); }
+  .bande {
+    --pointe: calc(0.3 * var(--bande-large)); --zero: calc(-1 * var(--creux) - var(--pointe)); --arret: calc(var(--bande-vue) - var(--creux));
+    animation: bande 700ms cubic-bezier(0.65, 0, 0.35, 1) 150ms backwards;
+  }
+  .bande[data-bande="attente"] {
+    clip-path: polygon(calc(0.1584 * var(--long)) 0, 100% 0, calc(100% - 0.1584 * (var(--arret) + var(--pointe))) calc(var(--arret) + var(--pointe)), calc(0.1584 * (var(--long) - var(--arret))) var(--arret));
+  }
+  .bande[data-bande="deroulee"] { transition: clip-path 900ms cubic-bezier(0.65, 0, 0.35, 1); }
+}
+@keyframes bande {
+  from { clip-path: polygon(calc(0.1584 * var(--long)) 0, 100% 0, calc(100% - 0.1584 * (var(--zero) + var(--pointe))) calc(var(--zero) + var(--pointe)), calc(0.1584 * (var(--long) - var(--zero))) var(--zero)); }
+  to { clip-path: polygon(calc(0.1584 * var(--long)) 0, 100% 0, calc(100% - 0.1584 * (var(--arret) + var(--pointe))) calc(var(--arret) + var(--pointe)), calc(0.1584 * (var(--long) - var(--arret))) var(--arret)); }
+}
 
 /* Papier : fond clair des sections blanches. */
 .papier {

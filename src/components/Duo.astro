@@ -7,12 +7,16 @@ import { VSL } from '../donnees';
   <slot />
   <div class="bande" aria-hidden="true"></div>
 </div>
+<script>import '../scripts/bande.js';</script>
 
 <style>
-  .duo {
+  /* Réglages posés sur main : la suite de la bande, dans Popcorn, a aussi besoin de la hauteur de l'accueil. */
+  :global(main) {
     /* Hauteur de l'accueil : celle du dessin, sans dépasser l'écran, pour que les boutons restent visibles. */
     --accueil: max(calc(600 * var(--u)), min(calc(940 * var(--large)), 100svh));
     --sans-video: 0px;
+  }
+  .duo {
     position: relative; overflow: hidden; isolation: isolate; background: var(--nuit); color: var(--blanc);
   }
   .bande {
@@ -23,12 +27,12 @@ import { VSL } from '../donnees';
   }
   /* Tablette en hauteur : non dessinée. Même mise en page qu'ordinateur, avec plus d'image. */
   @media (min-width: 701px) and (max-aspect-ratio: 1/1) {
-    .duo { --accueil: min(100svh, max(calc(940 * var(--u)), 68svh)); }
+    :global(main) { --accueil: min(100svh, max(calc(940 * var(--u)), 68svh)); }
   }
   @media (max-width: 700px) {
-    .duo { --accueil: max(calc(520 * var(--u)), min(calc(812 * var(--u) - var(--sans-video)), 100svh)); }
+    :global(main) { --accueil: max(calc(520 * var(--u)), min(calc(812 * var(--u) - var(--sans-video)), 100svh)); }
     /* Sans le bouton « Voir la vidéo », tout descend de sa hauteur au lieu de laisser un trou. */
-    .duo--sans-video { --sans-video: calc(72 * var(--u)); }
+    :global(main:has(.duo--sans-video)) { --sans-video: calc(72 * var(--u)); }
     .bande {
       background:
         url("../assets/v2/bande-violette-mobile.webp") 0 0 / calc(556 * var(--u)) auto no-repeat,
