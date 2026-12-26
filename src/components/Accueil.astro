@@ -106,9 +106,9 @@ const films = [film1, film2, film3, film4];
   @media (min-width: 701px) and (min-aspect-ratio: 7/4) and (max-aspect-ratio: 2/1) and (min-height: 501px) {
     .film { bottom: 6%; width: calc(var(--accueil) * 0.94 * 16 / 9); }
   }
-  /* Grand écran (2560 x 1440 et plus) : le chiffre ne grandit plus, il tient sous le visage. L'image va donc d'un bord à l'autre, sans fondu.
+  /* Grand écran (Full HD et plus) : le chiffre ne grandit plus, il tient sous le visage. L'image va donc d'un bord à l'autre, sans fondu.
      Écran trop bas ou très allongé : le visage passerait derrière le chiffre, on garde l'image calée à droite. */
-  @media (min-width: 2200px) and (min-height: 1250px) and (min-aspect-ratio: 7/4) and (max-aspect-ratio: 12/5) {
+  @media (min-width: 1467px) and (min-height: 833px) and (min-aspect-ratio: 7/4) and (max-aspect-ratio: 12/5) {
     .film { inset: 0; width: auto; transform: none; -webkit-mask: none; mask: none; }
     .film img { object-position: 50% 35%; }
     .film img:nth-child(4) { object-position: 50% 100%; }

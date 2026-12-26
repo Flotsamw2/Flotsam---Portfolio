@@ -66,9 +66,9 @@ const tailles = ['100vw', '54vw', '57vw'].map((t) => `(max-width: 700px) 119vw, 
   }
 
   /* Grand écran : les étiquettes s'alignent sur le contenu. Celle du haut monte un peu, sinon le biais couperait son texte. */
-  @media (min-width: 1921px) {
+  @media (min-width: 1281px) {
     .creation:is(.creation--1, .creation--2) h3 { padding-left: calc(var(--marge) + 24 * var(--u)); }
-    .creation--1 h3 { padding-bottom: calc(18 * var(--u) + min(0.096 * var(--marge), 30px)); }
+    .creation--1 h3 { padding-bottom: calc(18 * var(--u) + min(0.096 * var(--marge), 20px) + 0.03 * max(0px, var(--marge) - 640px)); }
   }
 
   /* La découpe cacherait un contour posé autour de la vidéo : il entoure le titre. */

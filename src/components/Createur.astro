@@ -94,9 +94,9 @@ const [mot1, mot2] = c.nom.split(' ');
     -webkit-mask: linear-gradient(180deg, transparent 6%, #000 46%); mask: linear-gradient(180deg, transparent 6%, #000 46%);
   }
   .createur--popcorn .photo { top: calc(26 * var(--u) + 0.2 * var(--plus)); width: calc(744 * var(--u) + 0.8 * var(--plus));
-    /* Collée au bord de l'écran, où le fichier est coupé net. Au-delà de 2560 px, ou sur un grand écran bas,
+    /* Collée au bord de l'écran, où le fichier est coupé net. Au-delà de 1700 px environ, ou sur un grand écran bas,
        elle s'en détache pour rester contre le nom, et ce bord se fond. */
-    --ecart: max(0px, var(--marge) - max(0px, 320px - 0.8 * var(--rab))); right: calc(-4 * var(--u) + var(--ecart));
+    --ecart: max(0px, var(--marge) - max(0px, 213px - 0.8 * var(--rab))); right: calc(-4 * var(--u) + var(--ecart));
     -webkit-mask: linear-gradient(270deg, transparent, #000 min(4 * var(--ecart), 16%)); mask: linear-gradient(270deg, transparent, #000 min(4 * var(--ecart), 16%)); }
   .sol { --bout: calc(70 * var(--marge) / 1440); inset: auto 0 0 0; z-index: 3; height: calc(260 * var(--u) + var(--bout)); background: var(--nuit); clip-path: polygon(0 calc(70 * var(--u) + 2 * var(--bout)), 100% 0, 100% 100%, 0 100%); }
   .createur--popcorn .nom {
@@ -144,7 +144,7 @@ const [mot1, mot2] = c.nom.split(' ');
   .createur--luz-world .chiffre { font-size: calc(112 * var(--u)); }
   .createur--luz-world .actions { width: calc(460 * var(--u)); }
 
-  @media (min-width: 1921px) { .createur--luz-world .photo { object-position: 0 5%; } } /* le haut du L reste entier */
+  @media (min-width: 1281px) { .createur--luz-world .photo { object-position: 0 5%; } } /* le haut du L reste entier */
 
   /* La trame couvre toujours toute la hauteur, même quand l'écran est resserré. */
   @media (min-width: 701px) { .trame { height: 100%; object-fit: cover; object-position: 0 100%; } }
