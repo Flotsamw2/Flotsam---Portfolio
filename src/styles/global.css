@@ -16,12 +16,10 @@
   --plein: calc(min(100vw, 1920px) / 1440); /* la même que --u, que rien ne réduit : --u est plus petite dans le carrousel quand l'écran est bas */
   --violet: #772CE8;      /* couleur signature, intouchable */
   --nuit: #1A1B22;
-  --anthracite: #272932;
   --blanc: #FEFEFE;
   --gris: #9C9DA3;        /* texte secondaire uniquement */
   --contour: #F2CD60;     /* contour de navigation au clavier, foncé sur le papier */
   --sortie: cubic-bezier(0.16, 1, 0.3, 1);
-  --bascule: cubic-bezier(0.65, 0, 0.35, 1);
 }
 @media (max-width: 700px) { :root { --u: calc(100vw / 390); --plein: calc(100vw / 390); --large: calc(100vw / 390); } }
 /* Même unité, mesurée sans la barre de défilement (15 px sous Windows) : rien ne se décale. */
@@ -84,22 +82,10 @@ main {
   background: var(--blanc) url("../assets/v2/papier.jpg") 0 0 / 900px;
 }
 
-.cadre { width: 100%; max-width: 1440px; margin: 0 auto; padding-inline: clamp(20px, 5vw, 72px); }
-
 .visuellement-cache {
   position: absolute; width: 1px; height: 1px; overflow: hidden;
   clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
 }
-
-/* Photos des créateurs : couleurs naturelles (décision de Paul du 20/12/2026).
-   On harmonise seulement la lumière et le contraste des 4 photos entre elles, à mi-chemin de la moyenne.
-   Mesures au centre de l'image (lumière sur 255 / contraste) :
-   Popcorn 173 / 58, Nassim 115 / 59, Théo 139 / 80, Luz 130 / 58. Aucun visage n'est modifié.
-   La photo de Théo est en noir et blanc à l'origine : elle reste ainsi. */
-.photo--popcorn { filter: brightness(0.9) contrast(1.06); }
-.photo--nassim-sahili { filter: brightness(1.06) contrast(1.06); }
-.photo--anyone { filter: contrast(0.92); }
-.photo--luz-world { filter: brightness(1.04) contrast(1.06); }
 
 /* Bouton à coin coupé : violet plein, texte blanc (contraste 6,29).
    Le contour clavier est dessiné à l'intérieur, sinon la découpe le cacherait. */
