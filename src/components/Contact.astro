@@ -33,7 +33,7 @@ const calendrier = `${CALENDLY}?embed_type=Inline&hide_event_type_details=1&hide
     <div class="invite">
       <h3>Réserve <br />ton appel</h3>
       <p class="phrase">Un appel gratuit de 30&nbsp;minutes pour parler de ton projet.</p>
-      <a class="btn" href={CALENDLY}>Réserver un appel</a>
+      <a class="btn btn--clair" href={CALENDLY}>Réserver un appel</a>
       <p class="cookies">Le calendrier est fourni par Calendly, qui peut déposer des cookies.</p>
     </div>
     <div class="calendrier" data-calendrier={calendrier} hidden>
@@ -100,24 +100,16 @@ const calendrier = `${CALENDLY}?embed_type=Inline&hide_event_type_details=1&hide
     position: absolute; z-index: 1; right: calc(-180 * var(--large)); top: 0; bottom: 0; width: calc(100% - var(--marge) - 880 * var(--u) + 180 * var(--large)); overflow: hidden;
     background: var(--violet); transform: skewX(-7deg);
   }
-  .trame { position: absolute; left: 0; bottom: 0; width: max(1440 * var(--u), 100%); max-width: none; height: auto; }
+  /* La trame commence sous le texte de l'appel, qui reste sur du violet uni. */
+  .trame { position: absolute; left: 0; top: calc(1085 * var(--u)); width: max(1440 * var(--u), 100%); max-width: none; height: auto; }
 
-  /* Photo définitive (Paul, 23/12/2026). Le fichier est coupé net à gauche sous 57,7 % de sa hauteur :
-     cette coupe doit toujours être cachée, par la carte sur ordinateur, par la présentation ailleurs.
-     Le masque enlève un reste de l'ancien fond, entre les cheveux et l'oreille. Le visage n'est pas touché. */
+  /* Photo définitive (Paul, 23/12/2026), jamais modifiée. Sous 57,7 % de sa hauteur, le fichier est coupé net à gauche
+     et contient une copie en miroir du bras à droite. Le masque dissout la photo en points avant cette ligne (Paul, 26/12/2026).
+     Il enlève aussi un reste de l'ancien fond, entre les cheveux et l'oreille. Le visage n'est pas touché.
+     Fabriqué par outils-refonte/lighthouse/fondu-photo.py. */
   .moi {
     position: absolute; z-index: 2; right: calc(var(--marge) - 134 * var(--u)); top: calc(34 * var(--u)); width: calc(668 * var(--u)); max-width: none; height: auto;
-    -webkit-mask: radial-gradient(ellipse 1.02% 1.06% at 33.2% 12.4%, transparent 80%, #000 100%);
-    mask: radial-gradient(ellipse 1.02% 1.06% at 33.2% 12.4%, transparent 80%, #000 100%);
-  }
-
-  /* Grand écran : le bras n'est plus coupé par le bord de l'écran. Sous 57,7 %, le fichier contient une copie en miroir du bras :
-     il se fond avant, juste sous le haut de la carte. */
-  @media (min-width: 1281px) {
-    .moi {
-      -webkit-mask: radial-gradient(ellipse 1.02% 1.06% at 33.2% 12.4%, transparent 80%, #000 100%), linear-gradient(180deg, #000 51.5%, transparent 57.4%); -webkit-mask-composite: source-in;
-      mask: radial-gradient(ellipse 1.02% 1.06% at 33.2% 12.4%, transparent 80%, #000 100%) intersect, linear-gradient(180deg, #000 51.5%, transparent 57.4%);
-    }
+    -webkit-mask: url("../assets/v2/flotsam-fondu.webp") 0 0 / 100% 100% no-repeat; mask: url("../assets/v2/flotsam-fondu.webp") 0 0 / 100% 100% no-repeat;
   }
 
   h2 {
@@ -135,19 +127,25 @@ const calendrier = `${CALENDLY}?embed_type=Inline&hide_event_type_details=1&hide
   dt { margin-bottom: calc(10 * var(--u)); font-weight: 900; font-size: max(21px, calc(27 * var(--u))); letter-spacing: -0.02em; line-height: 1.15; }
   dd { margin: 0; font-size: max(16px, calc(19 * var(--u))); line-height: 1.45; }
 
-  /* La carte garde la hauteur de la maquette : plus courte, elle laisserait voir la coupe de la photo.
-     Elle occupe aussi la ligne de l'email, qui ne bouge donc pas quand le calendrier s'ouvre. */
+  /* Pas de carte : le texte est posé sur le violet (Paul, 26/12/2026). Seul le calendrier ouvert est blanc, au coin coupé comme le bouton.
+     La zone occupe aussi la ligne de l'email, qui ne bouge donc pas quand le calendrier s'ouvre. */
   .carte {
     z-index: 4; grid-column: 2; grid-row: 2 / span 2; align-self: start; min-height: calc(530 * var(--u));
-    display: grid; align-content: center; padding: calc(34 * var(--u)); background: var(--blanc);
+    display: grid; align-content: center; color: var(--blanc);
   }
+  .invite { padding: calc(34 * var(--u)) 0 calc(34 * var(--u)) calc(84 * var(--u)); } /* s'écarte du bord penché du violet */
   .invite { text-align: center; text-wrap: balance; }
   h3 { font-weight: 900; font-size: calc(100 * var(--u)); letter-spacing: -0.045em; line-height: 0.88; }
   .phrase { margin: calc(38 * var(--u)) 0 calc(34 * var(--u)); font-size: max(18px, calc(24 * var(--u))); letter-spacing: -0.01em; line-height: 1.3; }
   .invite .btn { width: 100%; margin-bottom: calc(16 * var(--u)); }
   .cookies { font-size: max(14px, calc(14 * var(--u))); line-height: 1.4; }
   .invite[hidden], .calendrier[hidden] { display: none; }
-  .calendrier { position: relative; min-height: 620px; background: var(--blanc); }
+  /* La marge du bas garde le coin coupé en dehors de Calendly. */
+  .calendrier {
+    --coupe: calc(48 * var(--u));
+    position: relative; min-height: calc(620px + var(--coupe)); padding-bottom: var(--coupe); background: var(--blanc); color: var(--nuit);
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--coupe)), calc(100% - var(--coupe)) 100%, 0 100%);
+  }
   /* Au-dessus du cadre encore invisible, sinon le lien ne se clique pas quand Calendly est bloqué. */
   .attente { position: absolute; z-index: 1; inset: 0 0 auto; padding: 48px 24px; text-align: center; text-wrap: balance; outline: none; }
   .attente a { text-underline-offset: 4px; }
@@ -162,9 +160,9 @@ const calendrier = `${CALENDLY}?embed_type=Inline&hide_event_type_details=1&hide
   @media (max-width: 1100px) {
     .contact { display: block; padding-bottom: calc(80 * var(--u)); }
     .aplat { bottom: auto; height: calc(720 * var(--u)); }
-    .moi { clip-path: inset(0 0 42.27% 0); }
+    .trame { top: auto; bottom: 0; }
     h2 { margin-bottom: 0; }
-    /* Bande de papier au bord penché, qui passe devant le bas de la photo.
+    /* Bande de papier au bord penché, sous la photo.
        --haut : sa distance au haut de la section, pour que le grain et le papier se raccordent sans trace. */
     .presentation {
       --haut: calc(-633.7 * var(--u));
@@ -174,15 +172,11 @@ const calendrier = `${CALENDLY}?embed_type=Inline&hide_event_type_details=1&hide
     }
     .presentation span { max-width: none; }
     .carte { min-height: 0; margin: calc(72 * var(--u)) calc(-48 * var(--u)) 0; padding: calc(56 * var(--u)) calc(48 * var(--u)); background: var(--violet); }
-    .invite .btn { max-width: 420px; background: var(--blanc); color: var(--nuit); }
-    .invite { color: var(--blanc); }
+    .invite { padding: 0; }
+    .invite .btn { max-width: 420px; }
     h3 { font-size: calc(110 * var(--u)); }
     h3 br { display: none; }
   }
-  @media (max-width: 1100px) and (hover: hover) and (pointer: fine) {
-    .invite .btn:hover { background: var(--nuit); color: var(--blanc); }
-  }
-
   @media (max-width: 700px) {
     .contact { padding: calc(64 * var(--u)) calc(18 * var(--u)) calc(40 * var(--u)); }
     .aplat { right: calc(-60 * var(--u)); width: calc(300 * var(--u)); height: calc(560 * var(--u)); }
@@ -198,6 +192,7 @@ const calendrier = `${CALENDLY}?embed_type=Inline&hide_event_type_details=1&hide
     .presentation span { font-size: calc(19 * var(--u)); }
     .questions { grid-template-columns: minmax(0, 1fr); gap: calc(30 * var(--u)); }
     .carte { margin: calc(44 * var(--u)) calc(-18 * var(--u)) 0; padding: calc(28 * var(--u)) calc(18 * var(--u)); }
+    .calendrier { --coupe: calc(28 * var(--u)); }
     h3 { font-size: calc(72 * var(--u)); }
     h3 br { display: inline; }
     .phrase { margin: calc(26 * var(--u)) 0 calc(24 * var(--u)); }
