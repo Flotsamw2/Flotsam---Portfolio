@@ -81,10 +81,20 @@ const [mot1, mot2] = c.nom.split(' ');
   /* Les marges de côté gardent les visages à leur place : c'est là qu'étaient les flèches, maintenant dans Carrousel.astro. */
   .choix { padding-inline: calc(max(44px, 40 * var(--u)) + 2 * var(--u)); }
   .choix ul { gap: calc(6 * var(--u)); margin: 0; padding: 0; list-style: none; }
-  .choix li a { display: block; transition: transform 200ms var(--sortie); }
+  .choix li a { display: block; }
   .choix li a[aria-current] { box-shadow: 0 calc(8 * var(--u)) 0 0 currentColor; }
   .choix img { width: max(44px, calc(56 * var(--u))); height: max(44px, calc(56 * var(--u))); object-fit: cover; }
-  @media (hover: hover) and (pointer: fine) { .choix li a:hover { transform: translateY(-6px); } }
+  /* À la souris : le trait du créateur affiché apparaît aussi sous le visage visé, et le visage grandit, posé sur ce trait.
+     C'est l'image qui grandit, pas le lien : le visage ne se dérobe jamais sous le curseur. */
+  @media (hover: hover) and (pointer: fine) {
+    .choix li a:hover { position: relative; z-index: 1; }
+    .choix img { transform-origin: 50% 100%; transition: transform 200ms var(--sortie), box-shadow 200ms var(--sortie); }
+    .choix li a:hover img { box-shadow: 0 calc(8 * var(--u)) 0 0 currentColor; }
+  }
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) { .choix li a:hover img { transform: scale(1.22); } }
+
+  /* Le bas d'Anyone est presque nuit : son bouton blanc y disparaîtrait au survol, il devient violet. */
+  @media (hover: hover) and (pointer: fine) and (min-width: 701px) { .createur--anyone .btn { --survol: var(--violet); } }
 
   /* Glissement au doigt : chaque plan suit le doigt à sa vitesse, sans script. Navigateur trop ancien : tout glisse d'un bloc.
      --avance : le chemin en plus de l'écran, les mêmes écarts que PLANS dans scripts/carrousel.js. */

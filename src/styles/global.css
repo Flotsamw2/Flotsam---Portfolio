@@ -126,10 +126,22 @@ main {
 .btn--clair { background: var(--blanc); color: var(--nuit); }
 .btn svg:not(.icone) { width: 14px; height: 16px; fill: currentColor; }
 @media (max-width: 700px) { .btn--petit { padding: 0 calc(14 * var(--u)); } }
-/* Au survol : nuit sur fond clair, blanc sur fond sombre, pour que le bouton reste visible. */
+/* Au survol, à la souris seulement : nuit sur fond clair, blanc sur fond sombre, pour que le bouton reste visible.
+   La couleur balaie le bouton de gauche à droite, penchée de 9 degrés comme la bande violette, et il grandit un peu.
+   Au repos, le balayage est entièrement transparent : le bouton ne change pas. */
 @media (hover: hover) and (pointer: fine) {
-  .btn:hover { background: var(--blanc); color: var(--nuit); }
-  .papier .btn:hover, .btn--clair:hover { background: var(--nuit); color: var(--blanc); }
+  .btn {
+    --survol: var(--blanc); --texte-survol: var(--nuit);
+    background-image: linear-gradient(99deg, var(--survol) 50%, transparent 50.2%); background-size: 240% 100%; background-position: 100% 0; background-repeat: no-repeat;
+    transition: background-position 280ms cubic-bezier(0.65, 0, 0.35, 1), color 280ms cubic-bezier(0.65, 0, 0.35, 1), transform 200ms var(--sortie);
+  }
+  .papier .btn, .btn--clair { --survol: var(--nuit); --texte-survol: var(--blanc); }
+  .btn:hover { background-position: 0 0; color: var(--texte-survol); }
+}
+/* « Réduire les animations » : la couleur change, rien ne bouge. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .btn:hover { transform: scale(1.05); }
+  .btn:active { transform: scale(0.97); }
 }
 
 @media (prefers-reduced-motion: reduce) {

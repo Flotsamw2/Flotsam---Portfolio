@@ -97,9 +97,14 @@ const tailles = ['100vw', '54vw', '57vw'].map((t) => `(max-width: 700px) 119vw, 
   .creation:focus-visible { outline: none; }
   .creation:focus-visible h3 { background: var(--violet); }
   .creation:focus-visible .texte { outline: 3px solid #F2CD60; outline-offset: 5px; }
-  @media (hover: hover) and (pointer: fine) {
-    .creation:hover .image { transform: scale(1.04); }
-    .creation:hover h3 { background: var(--violet); }
+  @media (hover: hover) and (pointer: fine) { .creation:hover h3 { background: var(--violet); } }
+  /* À la souris, l'image avance et se décale dans sa case, qui ne bouge pas. --pousse : le sens, vers l'autre case en bas.
+     Toujours moins que la moitié de l'agrandissement, sinon on verrait le bord de l'image. Le haut bouge peu : les têtes restent entières.
+     scripts/entrees.js anime « translate » et « scale », pas « transform » : les deux mouvements ne se gênent pas. */
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .image { --pousse: -2.5%; transform-origin: 50% 20%; }
+    .creation--2 .image { --pousse: 2.5%; }
+    .creation:hover .image { transform: translateX(var(--pousse)) scale(1.08); }
   }
 
   /* Mobile : les 3 vidéos l'une sous l'autre, sur toute la largeur. */

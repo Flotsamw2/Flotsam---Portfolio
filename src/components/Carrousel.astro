@@ -72,6 +72,15 @@ const fleches = [
   .fleche:focus-visible::before { background: var(--nuit); }
   .fleche:focus-visible svg { outline: 2px solid var(--contour); outline-offset: -4px; }
   @media (hover: hover) and (pointer: fine) { .fleche:hover::before { background: var(--nuit); } }
+  /* À la souris, elle grandit depuis le bord de l'écran et son trait avance dans son sens. */
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .fleche { transform-origin: 0 50%; transition: transform 200ms var(--sortie); }
+    .fleche--droite { transform-origin: 100% 50%; }
+    .fleche:hover { transform: scale(1.16); }
+    .fleche:hover svg { transform: translateX(-9%); }
+    .fleche--droite:hover svg { transform: translateX(9%); }
+    .fleche:active svg { transform: scale(0.86); }
+  }
 
   .points { display: flex; align-items: center; justify-content: center; height: var(--points); background: var(--nuit); }
   .points a { display: grid; place-items: center; width: 32px; height: 44px; }
