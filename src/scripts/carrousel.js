@@ -34,6 +34,7 @@ export function lancerCarrousel() {
 
   function aller(i, sens = i > actif ? 1 : -1) {
     if (i === actif) return;
+    charger();
     finir();
     const avant = actif;
     // Sans ça, le navigateur suit l'écran animé pour rester calé dessus, et saute un créateur.
@@ -82,6 +83,21 @@ export function lancerCarrousel() {
     choisir((actif + pas + n) % n, pas);
   });
 
+  /* ----- Images des créateurs cachés ----- */
+  // Demandées 1 s après l'ouverture de la page, ou tout de suite si le visiteur défile ou arrive par un lien (#anyone).
+  // Affichées et décodées d'un coup (sync) : l'écran qui glisse n'arrive jamais sans sa photo.
+  function charger() {
+    if (!scene.hasAttribute('data-attente')) return;
+    scene.querySelectorAll('.photo, .trame').forEach((image) => { image.decoding = 'sync'; image.loading = 'eager'; });
+    scene.removeAttribute('data-attente');
+    removeEventListener('scroll', charger);
+  }
+  const pret = (i) => [...createurs[i].querySelectorAll('.photo, .trame')].every((image) => image.complete);
+  addEventListener('scroll', charger, { passive: true });
+  if (scrollY > 0 || createurs.some((c) => `#${c.id}` === location.hash)) charger();
+  else if (document.readyState === 'complete') setTimeout(charger, 1000);
+  else addEventListener('load', () => setTimeout(charger, 1000), { once: true });
+
   /* ----- Défilement automatique ----- */
   let visible = false, arrete = false, minuteur = 0, doigt = null;
   const survol = matchMedia('(hover: hover) and (pointer: fine)');
@@ -91,7 +107,7 @@ export function lancerCarrousel() {
     clearTimeout(minuteur);
     if (arrete || reduit.matches || !visible || document.hidden) return;
     minuteur = setTimeout(() => {
-      if (occupe()) return relancer(1000);
+      if (occupe() || !pret((actif + 1) % n)) return relancer(1000);
       aller((actif + 1) % n, 1);
       relancer();
     }, delai);
@@ -119,14 +135,6 @@ export function lancerCarrousel() {
   document.addEventListener('visibilitychange', () => relancer());
   reduit.addEventListener('change', () => relancer());
 
-  // Images des créateurs cachés : chargées à l'approche de la section, pour ne jamais glisser vers un écran vide.
-  const approche = new IntersectionObserver(([e]) => {
-    if (!e.isIntersecting) return;
-    approche.disconnect();
-    scene.querySelectorAll('img[loading="lazy"]').forEach((image) => { image.loading = 'eager'; });
-  }, { rootMargin: '100% 0px' });
-  approche.observe(section);
-
-  scene.addEventListener('scroll', lire, { passive: true });
+  scene.addEventListener('scroll', () => { charger(); lire(); }, { passive: true });
   lire();
 }

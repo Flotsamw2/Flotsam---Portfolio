@@ -2,10 +2,8 @@
 // Un écran créateur : nom géant, photo, chiffre, phrase, vidéo, et les 4 visages pour passer de l'un à l'autre.
 // Les 4 sont côte à côte dans Carrousel.astro, qui donne la hauteur (--haut), l'unité (--u) et la largeur en trop (--rab).
 import { Image } from 'astro:assets';
-import trameBlanche from '../assets/v2/createurs/trame-blanche.webp';
-import trameNuit from '../assets/v2/createurs/trame-nuit.webp';
-import trameViolette from '../assets/v2/createurs/trame-violette.webp';
 import { CREATEURS } from '../donnees';
+import { TRAMES } from '../trames';
 
 interface Props { id: string }
 const { id } = Astro.props;
@@ -14,19 +12,18 @@ if (rang < 0) throw new Error(`Créateur inconnu : ${id}`);
 const c = CREATEURS[rang];
 
 // Habillage propre à chaque écran : classes de fond, trame de points, couleur du bouton.
-const HABITS: Record<string, { fond?: string; trame?: ImageMetadata; clair?: boolean }> = {
-  'popcorn': { trame: trameBlanche },
+const HABITS: Record<string, { fond?: string; trame?: keyof typeof TRAMES; clair?: boolean }> = {
+  'popcorn': { trame: 'blanche' },
   'nassim-sahili': { fond: 'papier grain' },
-  'anyone': { fond: 'grain', trame: trameNuit, clair: true },
-  'luz-world': { fond: 'grain', trame: trameViolette }
+  'anyone': { fond: 'grain', trame: 'nuit', clair: true },
+  'luz-world': { fond: 'grain', trame: 'violette' }
 };
 const habit = HABITS[id];
 const [mot1, mot2] = c.nom.split(' ');
 ---
 <article class:list={['createur', `createur--${id}`, habit.fond]} id={id} aria-labelledby={`nom-${id}`}>
   <div class="aplat">
-    {habit.trame && <Image class="trame" src={habit.trame} alt="" widths={[960, 1440, 1920, habit.trame.width].filter((l, i, t) => l <= habit.trame!.width && t.indexOf(l) === i)}
-      sizes="(max-width: 700px) 900px, 100vw" quality={80} loading="lazy" />}
+    {habit.trame && <img class="trame" {...TRAMES[habit.trame]} sizes="(max-width: 700px) 900px, 100vw" alt="" loading="lazy" decoding="async" />}
   </div>
   <Image class="photo" src={c.photo} alt={c.alt} widths={[480, 720, c.photo.width].filter((l, i, t) => l <= c.photo.width && t.indexOf(l) === i)}
     sizes={c.tailles} quality={85} loading="lazy" />
@@ -61,6 +58,9 @@ const [mot1, mot2] = c.nom.split(' ');
   .aplat { inset: 0; }
   .trame { position: absolute; left: 0; top: 0; width: 100%; max-width: none; height: auto; }
   .photo { max-width: none; height: auto; z-index: 2; }
+  /* Créateurs cachés : une image sans affichage n'est pas demandée. scripts/carrousel.js retire data-attente juste après
+     l'ouverture de la page. Sans JavaScript, rien n'est retenu. */
+  @media (scripting: enabled) { :global([data-attente]) > .createur:not(:first-child) :is(.photo, .trame) { display: none; } }
   .nom, .mot1, .mot2 { font-weight: 900; letter-spacing: -0.045em; line-height: 0.8; white-space: nowrap; }
   /* Le nom en deux mots se place mot par mot : le titre lui-même ne prend pas de place. */
   .nom:has(.mot1) { position: static; }

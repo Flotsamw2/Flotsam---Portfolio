@@ -13,7 +13,7 @@ const fleches = [
 ];
 ---
 <section class="createurs" aria-label="Créateurs" aria-roledescription="carrousel" data-carrousel>
-  <div class="scene" data-scene>
+  <div class="scene" data-scene data-attente>
     {CREATEURS.map((c) => <Createur id={c.id} />)}
   </div>
   {fleches.map((f) => (

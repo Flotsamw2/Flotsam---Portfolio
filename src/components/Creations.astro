@@ -2,14 +2,14 @@
 // Autres créations : 3 vidéos taillées en biais, lues dans la fenêtre commune (Lecteur.astro).
 // Les images sont dans le projet : rien n'est demandé à YouTube avant le clic.
 import { Image } from 'astro:assets';
-import trame from '../assets/v2/createurs/trame-nuit.webp';
 import { CREATIONS } from '../donnees';
+import { TRAMES } from '../trames';
 
 // Largeur de chaque image à l'écran, pour charger la bonne taille. L'image déborde un peu de son cadre.
 const tailles = ['100vw', '54vw', '57vw'].map((t) => `(max-width: 700px) 119vw, ${t}`);
 ---
 <section class="creations papier grain" id="creations" aria-labelledby="titre-creations">
-  <div class="aplat"><Image class="trame" src={trame} alt="" widths={[720, 960, 1440]} sizes="(max-width: 700px) 154vw, 100vw" quality={80} loading="lazy" /></div>
+  <div class="aplat"><img class="trame" {...TRAMES.nuit} sizes="(max-width: 700px) 154vw, 100vw" alt="" loading="lazy" decoding="async" /></div>
   <h2 id="titre-creations">Autres créations</h2>
   {CREATIONS.map((c, i) => (
     <a class:list={['creation', `creation--${i + 1}`]} href={`https://www.youtube.com/watch?v=${c.video}`}
