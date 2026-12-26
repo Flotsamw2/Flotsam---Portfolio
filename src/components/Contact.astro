@@ -186,7 +186,12 @@ const calendrier = `${CALENDLY}?embed_type=Inline&hide_event_type_details=1&hide
     .contact { padding: calc(64 * var(--u)) calc(18 * var(--u)) calc(40 * var(--u)); }
     .aplat { right: calc(-60 * var(--u)); width: calc(300 * var(--u)); height: calc(560 * var(--u)); }
     .trame { width: calc(900 * var(--u)); }
-    .moi { right: calc(-26 * var(--u)); top: calc(207 * var(--u)); width: calc(352 * var(--u)); }
+    /* La photo reste dans la bande violette (Paul, 27/12/2026) : coupée à gauche par le même bord, penché de 7 degrés.
+       Les deux nombres viennent de la place de .aplat et de .moi : à recalculer si l'une des deux bouge. */
+    .moi {
+      right: calc(-26 * var(--u)); top: calc(207 * var(--u)); width: calc(352 * var(--u));
+      clip-path: polygon(calc(94.96 * var(--u)) 0, 100% 0, 100% 100%, calc(25.59 * var(--u)) 100%);
+    }
     h2 { --ligne: 0.88; --lisere: calc(10 * var(--u)); font-size: calc(77 * var(--u)); }
     .presentation {
       --haut: calc(-515.5 * var(--u));
