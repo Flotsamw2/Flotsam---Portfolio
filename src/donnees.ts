@@ -41,20 +41,20 @@ export const CREATEURS: Createur[] = [
   {
     nom: 'Popcorn', id: 'popcorn', visage: popcorn,
     photo: popcornPhoto, tailles: '(max-width: 700px) 94vw, 52vw', alt: 'Domingo, présentateur de Popcorn',
-    personne: 'Domingo', chiffre: '770K', libelle: 'abonnés',
+    personne: 'Domingo', chiffre: '767K', libelle: 'abonnés',
     phrase: 'Carte blanche sur les formats courts de Popcorn',
     video: 'yBt9RrIw3m0'
   },
   {
     nom: 'Nassim Sahili', id: 'nassim-sahili', visage: nassim,
     photo: nassimPhoto, tailles: '(max-width: 700px) 64vw, 35vw', alt: 'Nassim Sahili',
-    chiffre: '1,18M', libelle: 'abonnés',
+    chiffre: '1,19M', libelle: 'abonnés',
     phrase: 'Formats courts et publicités pour le lancement de Fitmass Builder',
     video: 'NWSIueuVam8'
   },
   {
     nom: 'Anyone', id: 'anyone', visage: anyone,
-    photo: anyonePhoto, tailles: '(max-width: 700px) 103vw, 60vw', alt: "Théo Fernandez, fondateur d'Anyone",
+    photo: anyonePhoto, tailles: '(max-width: 700px) 118vw, 60vw', alt: "Théo Fernandez, fondateur d'Anyone",
     personne: 'Théo Fernandez', chiffre: '+1,7M', libelle: 'vues',
     phrase: "Formats courts pour l'école d'acting en ligne de Théo Fernandez",
     video: 'Y4gcH0TBm4o'

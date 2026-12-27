@@ -244,18 +244,21 @@ const [mot1, mot2] = c.nom.split(' ');
     }
     .createur--nassim-sahili .infos { background: var(--blanc) url("../assets/v2/papier.jpg") 0 0 / 900px; }
 
-    .createur--anyone { --dessin: 500; }
     /* La trame couvre tout l'écran, textes compris, comme sur ordinateur (Paul, 27/12/2026) : sombre et calme derrière le bas de la photo et les textes. */
     .createur--anyone .trame { height: 100%; object-fit: cover; object-position: 10% 100%; }
-    /* Téléphone court : la photo rétrécit. Elle se décale à droite, pour que la flèche ne touche pas la tête, et vers le bas, pour que le « y » reste lisible. */
+    /* Théo le plus grand possible (Paul, 27/12/2026) : la photo remplit la place entre le nom et les textes. Téléphone court : elle passe
+       à droite, la chemise descend à côté de « Théo Fernandez ». --l : largeur de la photo ; menton à 69 % de --l, nez à 66 %. */
+    .createur--anyone {
+      --libre: calc(var(--zone) - 105 * var(--u)); /* sous les lettres du nom */
+      --l: min(445 * var(--u), max(var(--libre) / 0.685, min(var(--libre) / 0.56, 270 * var(--u))));
+      --haut-photo: max(var(--zone) - 0.83 * var(--l), 105 * var(--u) - 0.075 * var(--l));
+    }
     .createur--anyone .photo {
-      --haut-photo: calc(128 * var(--z) + 70 * (var(--u) - var(--z)));
-      /* --gene : fenêtre large et courte, le bas de la photo descend jusqu'aux textes ; elle passe alors à droite, sans cacher la queue du « y ». */
-      --gene: max(0px, 70 * (var(--u) - var(--z)) - 45 * var(--z));
-      left: max(-20 * var(--z) + 140 * (var(--u) - var(--z)), min(9999 * var(--gene) - 99 * var(--u), 172 * var(--u))); bottom: auto; top: var(--haut-photo); width: calc(400 * var(--z));
-      /* Elle se dissout en points sous le menton et à droite, avant les textes. Fabriqué par outils-refonte/lighthouse/fondu-anyone.py. */
+      left: calc(100% - var(--fleche) - 12 * var(--u) - 0.66 * var(--l)); bottom: auto; top: var(--haut-photo); width: var(--l);
+      /* Elle se dissout en points sur la chemise et à droite, jamais sur le visage. Fabriqué par outils-refonte/lighthouse/fondu-anyone.py. */
       -webkit-mask: url("../assets/v2/createurs/anyone-fondu.webp") 0 0 / 100% 100% no-repeat; mask: url("../assets/v2/createurs/anyone-fondu.webp") 0 0 / 100% 100% no-repeat; }
-    .createur--anyone .nom { right: auto; left: calc(12 * var(--u)); top: calc(62 * var(--z)); font-size: calc(104 * var(--u)); }
+    /* Le nom reste juste au-dessus des cheveux, sans toucher le biais du haut. */
+    .createur--anyone .nom { right: auto; left: calc(12 * var(--u)); top: max(27 * var(--u), var(--haut-photo) + 0.07 * var(--l) - 95 * var(--u)); font-size: calc(104 * var(--u)); }
 
     /* Grand téléphone : l'enseigne prend toute la largeur, les flèches passent sous ses lettres.
        Plus court : elles tomberaient dessus, l'enseigne tient alors entre les deux flèches (--cote). */
