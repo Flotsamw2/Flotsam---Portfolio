@@ -94,7 +94,7 @@ const [mot1, mot2] = c.nom.split(' ');
   @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) { .choix li a:hover img { transform: scale(1.22); } }
 
   /* Le bas d'Anyone est presque nuit : son bouton blanc y disparaîtrait au survol, il devient violet. */
-  @media (hover: hover) and (pointer: fine) and (min-width: 701px) { .createur--anyone .btn { --survol: var(--violet); } }
+  @media (hover: hover) and (pointer: fine) { .createur--anyone .btn { --survol: var(--violet); } }
 
   /* Glissement au doigt : chaque plan suit le doigt à sa vitesse, sans script. Navigateur trop ancien : tout glisse d'un bloc.
      --avance : le chemin en plus de l'écran, les mêmes écarts que PLANS dans scripts/carrousel.js. */
@@ -226,8 +226,8 @@ const [mot1, mot2] = c.nom.split(' ');
       -webkit-mask: linear-gradient(270deg, transparent, #000 calc(4 * var(--ecart))); mask: linear-gradient(270deg, transparent, #000 calc(4 * var(--ecart))); width: calc(364 * var(--z)); }
     .sol { display: none; }
     .createur--popcorn .nom { left: calc(8 * var(--u)); bottom: auto; top: calc(var(--zone) - 114 * var(--u)); font-size: calc(97 * var(--u)); -webkit-text-stroke-width: calc(10 * var(--u)); }
-    /* Fond uni sous les textes, par-dessus le bas des photos. */
-    .createur--popcorn::before, .createur--anyone::before { content: ""; position: absolute; inset: calc(var(--zone) - 66 * var(--u)) 0 0 0; z-index: 4; background: var(--nuit); }
+    /* Fond uni sous les textes, par-dessus le bas de la photo. */
+    .createur--popcorn::before { content: ""; position: absolute; inset: calc(var(--zone) - 66 * var(--u)) 0 0 0; z-index: 4; background: var(--nuit); }
 
     .createur--nassim-sahili { --dessin: 548; }
     .createur--nassim-sahili .aplat { right: calc(-70 * var(--u)); bottom: auto; width: calc(250 * var(--u)); height: var(--zone); }
@@ -245,14 +245,17 @@ const [mot1, mot2] = c.nom.split(' ');
     .createur--nassim-sahili .infos { background: var(--blanc) url("../assets/v2/papier.jpg") 0 0 / 900px; }
 
     .createur--anyone { --dessin: 500; }
-    .createur--anyone .trame { width: calc(900 * var(--u)); }
+    /* La trame couvre tout l'écran, textes compris, comme sur ordinateur (Paul, 27/12/2026) : sombre et calme derrière le bas de la photo et les textes. */
+    .createur--anyone .trame { height: 100%; object-fit: cover; object-position: 10% 100%; }
     /* Téléphone court : la photo rétrécit. Elle se décale à droite, pour que la flèche ne touche pas la tête, et vers le bas, pour que le « y » reste lisible. */
     .createur--anyone .photo {
       --haut-photo: calc(128 * var(--z) + 70 * (var(--u) - var(--z)));
-      --fin: calc(var(--zone) - 30 * var(--t) - var(--haut-photo)); --debut: calc(var(--fin) - 0.75 * (var(--fin) - 282 * var(--z)));
-      left: calc(-20 * var(--z) + 140 * (var(--u) - var(--z))); bottom: auto; top: var(--haut-photo); width: calc(400 * var(--z)); }
+      /* --gene : fenêtre large et courte, le bas de la photo descend jusqu'aux textes ; elle passe alors à droite, sans cacher la queue du « y ». */
+      --gene: max(0px, 70 * (var(--u) - var(--z)) - 45 * var(--z));
+      left: max(-20 * var(--z) + 140 * (var(--u) - var(--z)), min(9999 * var(--gene) - 99 * var(--u), 172 * var(--u))); bottom: auto; top: var(--haut-photo); width: calc(400 * var(--z));
+      /* Elle se dissout en points sous le menton et à droite, avant les textes. Fabriqué par outils-refonte/lighthouse/fondu-anyone.py. */
+      -webkit-mask: url("../assets/v2/createurs/anyone-fondu.webp") 0 0 / 100% 100% no-repeat; mask: url("../assets/v2/createurs/anyone-fondu.webp") 0 0 / 100% 100% no-repeat; }
     .createur--anyone .nom { right: auto; left: calc(12 * var(--u)); top: calc(62 * var(--z)); font-size: calc(104 * var(--u)); }
-    .createur--anyone::before { inset: calc(var(--zone) - 30 * var(--t)) 0 0 0; background: var(--violet); }
 
     /* Grand téléphone : l'enseigne prend toute la largeur, les flèches passent sous ses lettres.
        Plus court : elles tomberaient dessus, l'enseigne tient alors entre les deux flèches (--cote). */
